@@ -506,7 +506,7 @@
     <input type="email" id="signinEmail" placeholder="you@rootchange.org" autocomplete="email">
     <input type="password" id="signinPassword" placeholder="Password" autocomplete="current-password">
     <button class="note-save-btn" id="signinBtn">Sign in</button>
-    <div style="margin-top:12px"><button class="closeout-reopen" id="createLink">First time here? Create your password</button></div>
+    <div style="margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><button class="closeout-reopen" id="createLink">First time here? Create your password</button><button class="closeout-reopen" id="magicLink">Forgot your password? Email me a sign-in link</button></div>
     <div class="signin-msg" id="signinMsg"></div>
   </div>
 </div>
@@ -730,7 +730,7 @@
     var nNew = unreviewedCount();
     var email = SESSION && SESSION.user ? SESSION.user.email : '';
     tb.innerHTML =
-      '<span class="user-chip">'+esc(email)+'<button id="signOutBtn">Sign out</button></span>' +
+      '<span class="user-chip">'+esc(email)+'<button id="setPwBtn">Set password</button><button id="signOutBtn">Sign out</button></span>' +
       '<button class="toplevel-btn'+planActive+'" data-tab="overview">Work Plan</button>' +
       '<button class="toplevel-btn'+(currentTab==='ask'?' active':'')+'" data-tab="ask">Explore the Evidence</button>' +
       '<button class="toplevel-btn'+(currentTab==='notes'?' active':'')+'" data-tab="notes">Interview notes'+(nOver?'<span class="toplevel-badge" title="Notes past the 24-hour mark">'+nOver+'</span>':'')+'</button>' +
@@ -739,6 +739,13 @@
       btn.addEventListener('click', function(){ goTab(btn.getAttribute('data-tab')); });
     });
     document.getElementById('signOutBtn').addEventListener('click', async function(){ await sb.auth.signOut(); location.reload(); });
+    document.getElementById('setPwBtn').addEventListener('click', async function(){
+      var pw = window.prompt('New password for this tracker (10 or more characters). It is also your password for other Root Change tools that use the same sign-in.');
+      if (pw == null) return;
+      if (pw.length < 10){ showToast('Password not changed: use at least 10 characters.'); return; }
+      var r = await sb.auth.updateUser({ password: pw });
+      showToast(r.error ? 'Password not changed: '+r.error.message : 'Password updated. Use it next time you sign in.');
+    });
     document.title = (nNew ? '('+nNew+') ' : '') + 'IDB ESPF Review — Delivery Pipeline';
   }
 
@@ -1870,6 +1877,14 @@
       msg.className='signin-msg'; msg.textContent='';
     }
     link.addEventListener('click', function(){ creating=!creating; setMode(); });
+    document.getElementById('magicLink').addEventListener('click', async function(){
+      var email=emailIn.value.trim().toLowerCase();
+      if (!email){ msg.className='signin-msg err'; msg.textContent='Type your email above first.'; return; }
+      msg.className='signin-msg'; msg.textContent='Sending…';
+      var r = await sb.auth.signInWithOtp({ email: email, options:{ emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser:false } });
+      if (r.error){ msg.className='signin-msg err'; msg.textContent=r.error.message; return; }
+      msg.textContent='Check your inbox for a sign-in link. Once you are in, use “Set password” at the top right to choose a new password.';
+    });
     async function go(){
       var email=emailIn.value.trim().toLowerCase(), password=pwIn.value;
       if (!email || !password) return;
