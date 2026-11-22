@@ -506,7 +506,7 @@
     <input type="email" id="signinEmail" placeholder="you@rootchange.org" autocomplete="email">
     <input type="password" id="signinPassword" placeholder="Password" autocomplete="current-password">
     <button class="note-save-btn" id="signinBtn">Sign in</button>
-    <div style="margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><button class="closeout-reopen" id="createLink">First time here? Create your password</button><button class="closeout-reopen" id="magicLink">Forgot your password? Email me a sign-in link</button></div>
+    <div style="margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px"><button class="closeout-reopen" id="createLink">First time here? Create your password</button><span id="magicLink" style="font-size:12px;color:var(--ink-soft)">Forgot your password? Ask Evan to reset it.</span></div>
     <div class="signin-msg" id="signinMsg"></div>
   </div>
 </div>
@@ -1877,14 +1877,7 @@
       msg.className='signin-msg'; msg.textContent='';
     }
     link.addEventListener('click', function(){ creating=!creating; setMode(); });
-    document.getElementById('magicLink').addEventListener('click', async function(){
-      var email=emailIn.value.trim().toLowerCase();
-      if (!email){ msg.className='signin-msg err'; msg.textContent='Type your email above first.'; return; }
-      msg.className='signin-msg'; msg.textContent='Sending…';
-      var r = await sb.auth.signInWithOtp({ email: email, options:{ emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser:false } });
-      if (r.error){ msg.className='signin-msg err'; msg.textContent=r.error.message; return; }
-      msg.textContent='Check your inbox for a sign-in link. Once you are in, use “Set password” at the top right to choose a new password.';
-    });
+
     async function go(){
       var email=emailIn.value.trim().toLowerCase(), password=pwIn.value;
       if (!email || !password) return;
