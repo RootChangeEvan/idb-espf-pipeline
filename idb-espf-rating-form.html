@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ESPF Review · Interview Rating Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --crimson:#8B1A1A; --crimson-dark:#6B1010; --gold:#F2C12E;
+    --paper:#FAF7F2; --card:#FFFFFF; --ink:#1A0A0A; --ink-soft:#6B4040;
+    --line:#E4D8C8; --sel:#8B1A1A; --sel-ink:#FFFFFF; --na:#EFE8DD;
+    --ok:#2E6B52; --ok-tint:#E3F1EA; --warn:#B9791F; --warn-tint:#FBF0DB;
+    --radius:6px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#17110F; --card:#221A17; --ink:#F3ECE6; --ink-soft:#C9B3A8;
+      --line:#3E302A; --sel:#C0392B; --na:#33281F; --ok-tint:#1F3329; --warn-tint:#3A2E17;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#17110F; --card:#221A17; --ink:#F3ECE6; --ink-soft:#C9B3A8;
+    --line:#3E302A; --sel:#C0392B; --na:#33281F; --ok-tint:#1F3329; --warn-tint:#3A2E17;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Open Sans',system-ui,sans-serif}
+  header{background:var(--crimson);color:#fff;padding:18px 16px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header .wrap{padding:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  header h1{font:700 1.2rem/1.3 Montserrat,sans-serif;margin:0}
+  header .sub{opacity:.85;font-size:.88rem;margin-top:2px}
+  .lang{display:flex;gap:4px;flex-shrink:0}
+  .lang button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:4px;padding:4px 10px;font:600 .8rem 'Open Sans';cursor:pointer}
+  .lang button[aria-pressed="true"]{background:#fff;color:var(--crimson)}
+  main{padding:20px 0 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .intro p{margin:0 0 8px}
+  .intro p:last-child{margin:0}
+  h2{font:700 1.02rem/1.3 Montserrat,sans-serif;margin:0 0 4px;color:var(--crimson)}
+  :root[data-theme="dark"] h2{color:#E8A49C}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) h2{color:#E8A49C} }
+  .scale-note{font-size:.86rem;color:var(--ink-soft);margin:0 0 12px}
+  fieldset{border:0;margin:0;padding:14px 0;border-top:1px solid var(--line)}
+  fieldset:first-of-type{border-top:0;padding-top:6px}
+  legend{padding:0;font-weight:600;margin-bottom:10px;line-height:1.45;float:left;width:100%}
+  legend + *{clear:both}
+  legend .num{color:var(--ink-soft);font-weight:600;margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opts label{position:relative}
+  .opts input{position:absolute;opacity:0;width:1px;height:1px}
+  .opts span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);cursor:pointer;font-size:.92rem;user-select:none}
+  .opts input:focus-visible + span{outline:3px solid var(--gold);outline-offset:1px}
+  .opts input:checked + span{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);font-weight:700}
+  .opts .na span{background:var(--na)}
+  .opts .na input:checked + span{background:var(--ink-soft);border-color:var(--ink-soft);color:var(--card)}
+  .anchors{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);margin-top:6px;max-width:560px}
+  .five .anchors{max-width:236px}
+  .choice .opts span{min-width:0;justify-content:flex-start;text-align:left;padding:8px 12px}
+  .choice .opts{flex-direction:column;align-items:stretch}
+  .choice .opts label{display:block}
+  .choice .opts span{display:flex;width:100%}
+  .actions{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  button.submit{background:var(--crimson);color:#fff;border:0;border-radius:5px;padding:12px 26px;font:700 1rem 'Open Sans';cursor:pointer}
+  button.submit[disabled]{opacity:.6;cursor:default}
+  .msg{font-size:.92rem;padding:10px 12px;border-radius:5px;display:none}
+  .msg.warn{display:block;background:var(--warn-tint);border:1px solid var(--warn)}
+  .msg.err{display:block;background:var(--warn-tint);border:1px solid var(--crimson)}
+  .done{text-align:center;padding:36px 18px}
+  .done h2{font-size:1.25rem;margin-bottom:8px}
+  .privacy{font-size:.8rem;color:var(--ink-soft);margin-top:6px}
+  [hidden]{display:none !important}
+  @media (max-width:480px){
+    .opts span{min-width:36px;min-height:38px;padding:5px 8px}
+    .ten .opts{gap:4px}
+    .ten .opts span{min-width:0;width:calc((100vw - 32px - 36px - 40px - 14px) / 11);padding:5px 0}
+    .ten .opts .na span{width:auto;padding:5px 10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1 data-t="title"></h1>
+      <div class="sub" data-t="subtitle"></div>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form id="form" novalidate>
+    <div class="card intro">
+      <p data-t="intro1"></p>
+      <p data-t="intro2"></p>
+    </div>
+
+    <div class="card choice">
+      <h2 data-t="aboutTitle"></h2>
+      <p class="scale-note" data-t="aboutNote"></p>
+      <div id="about"></div>
+    </div>
+
+    <div class="card five">
+      <h2 data-t="p1Title"></h2>
+      <p class="scale-note" data-t="p1Scale"></p>
+      <div id="part1"></div>
+    </div>
+
+    <div class="card ten">
+      <h2 data-t="p2Title"></h2>
+      <p class="scale-note" data-t="p2Scale"></p>
+      <div id="part2"></div>
+    </div>
+
+    <div class="card actions">
+      <div id="msg" class="msg" role="alert"></div>
+      <button type="submit" class="submit" id="submitBtn" data-t="submit"></button>
+      <div class="privacy" data-t="privacy"></div>
+    </div>
+  </form>
+
+  <div class="card done" id="done" hidden>
+    <h2 data-t="doneTitle"></h2>
+    <p data-t="doneText"></p>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = 'https://bgnraddjhuoumvyjwgzj.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_kroBXluUVUoSYYbJNugifQ_Hr5cFANt';
+  var SURVEY_VERSION = 'interview-rating-v1';
+
+  var T = {
+    en: {
+      title: 'ESPF Perception Review',
+      subtitle: 'Interview rating form · about 4 minutes',
+      intro1: 'Thank you for your time today. This short form completes the interview. It has ten questions and takes about four minutes.',
+      intro2: 'It is anonymous. We do not record your name, your email or the time you submit it, and your answers cannot be linked to the interview notes. You can skip any question.',
+      aboutTitle: 'About you',
+      aboutNote: 'Both questions are optional.',
+      roleQ: 'Which best describes your role?',
+      locQ: 'Where are you based?',
+      p1Title: 'Part 1 · Six statements',
+      p1Scale: 'Based on your own experience, to what extent do you agree with each statement? 1 Not at all · 2 To a small extent · 3 Somewhat · 4 To a large extent · 5 To a great extent',
+      p2Title: 'Part 2 · Four recommendation questions',
+      p2Scale: 'Use the 0 to 10 scale: 0 not at all likely · 5 somewhat likely · 10 extremely likely.',
+      na: "Don't know / N/A",
+      lo5: 'Not at all', hi5: 'To a great extent',
+      lo10: '0 Not at all likely', mid10: '5 Somewhat', hi10: '10 Extremely likely',
+      submit: 'Submit',
+      privacy: 'Root Change · Independent review commissioned by IDB. Only the Root Change review team can read responses.',
+      missing: function(n){ return n + (n===1 ? ' question is' : ' questions are') + ' unanswered. Submit anyway, or go back and answer them. Choose "Don\'t know / N/A" where a question doesn\'t apply.'; },
+      submitAnyway: 'Submit anyway',
+      sending: 'Sending…',
+      error: 'Something went wrong and your answers were not saved. Please check your connection and try again.',
+      doneTitle: 'Thank you',
+      doneText: 'Your answers have been saved. You can let the interviewer know you are done.',
+      roles: [
+        ['senior_mgmt','Senior management (VPS)'],
+        ['esg_leadership','ESG leadership'],
+        ['division_unit_chief','Division or unit chief'],
+        ['country_office_leadership','Country office leadership'],
+        ['risk_management','Risk management (RMG/ESR)'],
+        ['oversight','Oversight and accountability'],
+        ['prefer_not','Prefer not to say']
+      ],
+      locs: [
+        ['hq','Headquarters'],
+        ['country_office','Country office, or another office outside headquarters'],
+        ['prefer_not','Prefer not to say']
+      ],
+      p1: [
+        ['r1_2','ESPF requirements are applied in proportion to the level of environmental and social risk of the operation.'],
+        ['r1_3','ESPF requirements are effective in identifying and managing environmental and social risks and impacts.'],
+        ['r1_6','The effort or resources the Bank puts into environmental and social work are well spent, given the risks involved.'],
+        ['r2_4','Roles and responsibilities for E&S work are clear at each phase of the project cycle.'],
+        ['r2_7','Overall, ESG support for ESPF implementation is effective.'],
+        ['r4_1','On my team, E&S considerations are part of normal project work, rather than a separate compliance step.']
+      ],
+      p2: [
+        ['n1','How likely are you to recommend the ESPF to another development bank as a model for managing environmental and social risk?'],
+        ['n2',"How likely are you to recommend to a colleague that they seek ESG's advice beyond the required steps, for example informally before a formal review?"],
+        ['n3','How likely are you to recommend the way your team applies the ESPF day to day (its timing, tools and hand-offs) to another team? For leaders, "your team" means your department or office.'],
+        ['n4','How likely are you to recommend ESPF training and guidance to a new colleague joining your team?']
+      ]
+    },
+    es: {
+      title: 'Revisión de percepciones del MPAS',
+      subtitle: 'Formulario de valoración de la entrevista · unos 4 minutos',
+      intro1: 'Gracias por tu tiempo hoy. Este breve formulario completa la entrevista. Tiene diez preguntas y toma unos cuatro minutos.',
+      intro2: 'Es anónimo. No registramos tu nombre, tu correo electrónico ni la hora de envío, y tus respuestas no se pueden vincular con las notas de la entrevista. Puedes omitir cualquier pregunta.',
+      aboutTitle: 'Sobre ti',
+      aboutNote: 'Ambas preguntas son opcionales.',
+      roleQ: '¿Cuál describe mejor tu función?',
+      locQ: '¿Dónde trabajas?',
+      p1Title: 'Parte 1 · Seis afirmaciones',
+      p1Scale: 'Según tu propia experiencia, ¿en qué medida estás de acuerdo con cada afirmación? 1 Nada · 2 En pequeña medida · 3 En cierta medida · 4 En gran medida · 5 En muy gran medida',
+      p2Title: 'Parte 2 · Cuatro preguntas de recomendación',
+      p2Scale: 'Usa la escala de 0 a 10: 0 nada probable · 5 algo probable · 10 muy probable.',
+      na: 'No sé / no aplica',
+      lo5: 'Nada', hi5: 'En muy gran medida',
+      lo10: '0 Nada probable', mid10: '5 Algo probable', hi10: '10 Muy probable',
+      submit: 'Enviar',
+      privacy: 'Root Change · Revisión independiente encargada por el BID. Solo el equipo de Root Change puede leer las respuestas.',
+      missing: function(n){ return (n===1 ? 'Hay 1 pregunta sin responder.' : 'Hay ' + n + ' preguntas sin responder.') + ' Puedes enviar de todos modos o volver a responderlas. Elige "No sé / no aplica" si una pregunta no corresponde.'; },
+      submitAnyway: 'Enviar de todos modos',
+      sending: 'Enviando…',
+      error: 'Algo salió mal y tus respuestas no se guardaron. Revisa tu conexión e inténtalo de nuevo.',
+      doneTitle: 'Gracias',
+      doneText: 'Tus respuestas se guardaron. Puedes avisarle a la persona entrevistadora que terminaste.',
+      roles: [
+        ['senior_mgmt','Alta gerencia (VPS)'],
+        ['esg_leadership','Liderazgo de ESG'],
+        ['division_unit_chief','Jefatura de división o unidad'],
+        ['country_office_leadership','Dirección de una representación'],
+        ['risk_management','Gestión de riesgos (RMG/ESR)'],
+        ['oversight','Supervisión y rendición de cuentas'],
+        ['prefer_not','Prefiero no decirlo']
+      ],
+      locs: [
+        ['hq','Sede'],
+        ['country_office','Representación en un país, u otra oficina fuera de la sede'],
+        ['prefer_not','Prefiero no decirlo']
+      ],
+      p1: [
+        ['r1_2','Los requisitos del MPAS se aplican en proporción al nivel de riesgo ambiental y social de la operación.'],
+        ['r1_3','Los requisitos del MPAS son eficaces para identificar y gestionar los riesgos e impactos ambientales y sociales.'],
+        ['r1_6','El esfuerzo o los recursos que el Banco dedica al trabajo ambiental y social están bien invertidos, dados los riesgos involucrados.'],
+        ['r2_4','Las funciones y responsabilidades para el trabajo ambiental y social están claras en cada fase del ciclo del proyecto.'],
+        ['r2_7','En general, el apoyo de ESG para la implementación del MPAS es eficaz.'],
+        ['r4_1','En mi equipo, las consideraciones ambientales y sociales forman parte del trabajo normal del proyecto, y no son un paso de cumplimiento aparte.']
+      ],
+      p2: [
+        ['n1','¿Qué tan probable es que recomiendes el MPAS a otro banco de desarrollo como modelo para gestionar el riesgo ambiental y social?'],
+        ['n2','¿Qué tan probable es que recomiendes a un colega buscar el asesoramiento de ESG más allá de los pasos requeridos, por ejemplo, de manera informal antes de una revisión formal?'],
+        ['n3','¿Qué tan probable es que recomiendes a otro equipo la forma en que tu equipo aplica el MPAS en el día a día (sus tiempos, herramientas y traspasos)? Para quienes dirigen, "tu equipo" se refiere a tu departamento u oficina.'],
+        ['n4','¿Qué tan probable es que recomiendes la capacitación y la orientación sobre el MPAS a un nuevo colega que se incorpore a tu equipo?']
+      ]
+    }
+  };
+
+  var lang = /[?&]lang=es\b/i.test(location.search) ? 'es' : 'en';
+  var values = {};          // key -> number | 'na' | string (role/location)
+  var confirmedMissing = false;
+  var sent = false;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function radioGroup(name, opts, extraClass){
+    return '<div class="opts">' + opts.map(function(o){
+      var checked = String(values[name]) === String(o[0]) ? ' checked' : '';
+      return '<label class="' + (o[2]||'') + '"><input type="radio" name="' + name + '" value="' + esc(o[0]) + '"' + checked + '><span>' + esc(o[1]) + '</span></label>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title + ' · ' + (lang==='es' ? 'Formulario de valoración' : 'Interview Rating Form');
+    document.querySelectorAll('[data-t]').forEach(function(el){
+      var v = t[el.getAttribute('data-t')];
+      if (typeof v === 'string') el.textContent = v;
+    });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang')===lang ? 'true' : 'false'); });
+
+    document.getElementById('about').innerHTML =
+      '<fieldset><legend>' + esc(t.roleQ) + '</legend>' + radioGroup('role', t.roles) + '</fieldset>' +
+      '<fieldset><legend>' + esc(t.locQ) + '</legend>' + radioGroup('location', t.locs) + '</fieldset>';
+
+    var five = [1,2,3,4,5].map(function(n){ return [n, String(n)]; }).concat([['na', t.na, 'na']]);
+    document.getElementById('part1').innerHTML = t.p1.map(function(it, i){
+      return '<fieldset><legend><span class="num">' + (i+1) + '.</span>' + esc(it[1]) + '</legend>' + radioGroup(it[0], five) +
+        '<div class="anchors"><span>1 ' + esc(t.lo5) + '</span><span>5 ' + esc(t.hi5) + '</span></div></fieldset>';
+    }).join('');
+
+    var ten = [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return [n, String(n)]; }).concat([['na', t.na, 'na']]);
+    document.getElementById('part2').innerHTML = t.p2.map(function(it, i){
+      return '<fieldset><legend><span class="num">' + (i+7) + '.</span>' + esc(it[1]) + '</legend>' + radioGroup(it[0], ten) +
+        '<div class="anchors"><span>' + esc(t.lo10) + '</span><span>' + esc(t.mid10) + '</span><span>' + esc(t.hi10) + '</span></div></fieldset>';
+    }).join('');
+
+    hideMsg();
+    document.getElementById('submitBtn').textContent = confirmedMissing ? t.submitAnyway : t.submit;
+  }
+
+  function itemKeys(){ return T.en.p1.concat(T.en.p2).map(function(it){ return it[0]; }); }
+  function hideMsg(){ var m=document.getElementById('msg'); m.className='msg'; m.textContent=''; }
+  function showMsg(cls, text){ var m=document.getElementById('msg'); m.className='msg '+cls; m.textContent=text; }
+
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ lang = b.getAttribute('data-lang'); render(); });
+  });
+
+  document.getElementById('form').addEventListener('change', function(e){
+    var el = e.target;
+    if (el.type !== 'radio') return;
+    var v = el.value;
+    values[el.name] = (v === 'na' || el.name === 'role' || el.name === 'location') ? v : Number(v);
+    if (confirmedMissing){ confirmedMissing = false; document.getElementById('submitBtn').textContent = T[lang].submit; hideMsg(); }
+  });
+
+  document.getElementById('form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if (sent) return;
+    var t = T[lang];
+    var keys = itemKeys();
+    var missing = keys.filter(function(k){ return !(k in values); }).length;
+    if (missing && !confirmedMissing){
+      confirmedMissing = true;
+      showMsg('warn', t.missing(missing));
+      document.getElementById('submitBtn').textContent = t.submitAnyway;
+      return;
+    }
+    var answers = {};
+    keys.forEach(function(k){ if (k in values) answers[k] = values[k]; });
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = t.sending; hideMsg();
+    try{
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+      var res = await sb.from('idb_survey_responses').insert({
+        survey_version: SURVEY_VERSION,
+        language: lang,
+        stakeholder_group: values.role || null,
+        role_level: values.location || null,
+        answers: answers
+      });
+      if (res.error) throw res.error;
+      sent = true;
+      document.getElementById('form').hidden = true;
+      document.getElementById('done').hidden = false;
+      window.scrollTo(0, 0);
+    } catch(err){
+      btn.disabled = false; btn.textContent = t.submit; confirmedMissing = false;
+      showMsg('err', t.error);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

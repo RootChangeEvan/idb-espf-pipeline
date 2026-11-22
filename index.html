@@ -414,6 +414,50 @@
   .toast{ position:fixed; right:18px; bottom:18px; background:var(--crimson-deep); color:#fff; padding:12px 16px; border-radius:8px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:50; max-width:320px; }
   .toast button{ all:unset; cursor:pointer; color:var(--gold); font-weight:700; margin-left:10px; }
   @media (max-width:780px){ .journey{ grid-template-columns:repeat(2,1fr); } .resp-head{ grid-template-columns:1fr; } .resp-right{ align-items:flex-start; flex-direction:row; } }
+
+  /* ---- Interview notes ---- */
+  .nt-toolbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .nt-list tbody tr.nt-row{ cursor:pointer; }
+  .nt-list tbody tr.nt-row:hover td{ background:var(--amber-tint); }
+  .nt-tag{ font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .nt-tag.ok{ background:var(--teal-tint); color:var(--teal); }
+  .nt-tag.draft{ background:var(--amber-tint); color:var(--amber); }
+  .nt-tag.over{ background:var(--rust-tint); color:var(--rust); }
+  .nt-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; position:sticky; top:0; background:var(--paper); padding:8px 0; z-index:5; border-bottom:1px solid var(--line); }
+  .nt-save{ font-size:12px; color:var(--ink-soft); }
+  .nt-sec{ background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:14px; }
+  .nt-sec h3{ font-size:15px; margin-bottom:10px; color:var(--crimson); display:flex; gap:8px; align-items:baseline; }
+  .nt-num{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); }
+  .nt-secnote{ font-size:12.5px; color:var(--ink-soft); margin-bottom:8px; }
+  .nt-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px 14px; }
+  .nt-wide{ grid-column:1 / -1; }
+  .nt-field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .nt-label{ font-size:12.5px; font-weight:600; }
+  .nt-label em{ color:var(--rust); font-style:normal; }
+  .nt-hint{ font-size:11.5px; color:var(--ink-soft); }
+  .nt-field input[type=text], .nt-field input[type=date], .nt-field input[type=number], .nt-field select, .nt-field textarea, .nt-point textarea{ font:inherit; font-size:13.5px; padding:7px 9px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); width:100%; }
+  .nt-field textarea, .nt-point textarea{ resize:vertical; line-height:1.45; }
+  .nt-chips{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .nt-chip{ position:relative; cursor:pointer; }
+  .nt-chip input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .nt-chip span{ display:inline-block; padding:5px 11px; border:1px solid var(--line); border-radius:14px; font-size:12.5px; background:#fff; }
+  .nt-chip input:checked + span{ background:var(--crimson); border-color:var(--crimson); color:#fff; font-weight:600; }
+  .nt-chip input:focus-visible + span, .nt-code input:focus-visible + span{ outline:2px solid var(--gold); outline-offset:1px; }
+  .nt-single{ display:inline-block; margin-right:6px; }
+  .nt-clear{ all:unset; cursor:pointer; font-size:11.5px; color:var(--ink-soft); text-decoration:underline; margin-left:4px; }
+  .nt-point{ border:1px dashed var(--line); border-radius:var(--radius); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .nt-point-head{ display:flex; justify-content:space-between; font-size:13px; }
+  .nt-point-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .nt-codes{ display:flex; flex-wrap:wrap; gap:4px; }
+  .nt-code{ position:relative; cursor:pointer; }
+  .nt-code input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .nt-code span{ display:inline-block; min-width:34px; text-align:center; padding:3px 6px; border:1px solid var(--line); border-radius:4px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; background:#fff; }
+  .nt-code input:checked + span{ background:var(--crimson-deep); color:#fff; border-color:var(--crimson-deep); }
+  .nt-actions{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0 40px; }
+  .nt-msg{ flex-basis:100%; font-size:13px; }
+  .nt-msg.err{ color:var(--rust); font-weight:600; }
+  .nt-msg.ok{ color:var(--teal); font-weight:600; }
+  .nt-del{ margin-left:auto; }
 </style>
 </head>
 <body>
@@ -459,7 +503,7 @@
   var SUPABASE_URL = 'https://bgnraddjhuoumvyjwgzj.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_kroBXluUVUoSYYbJNugifQ_Hr5cFANt';
   // Where the anonymous survey page is published. Update after deploying it to GitHub Pages.
-  var SURVEY_URL = new URL('idb-espf-survey.html', window.location.href).href;
+  var SURVEY_URL = new URL('idb-espf-rating-form.html', window.location.href).href;
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   var SESSION = null;
 
@@ -471,30 +515,30 @@
     focal:  { label:'VPS/ESG focal point', cls:'owner-focal' }
   };
 
-  // Survey item key, shared with idb-espf-survey.html and the idb-chat function.
+  // Item key for the interview rating form (idb-espf-rating-form.html), same numbers and wording as Annex C.
+  // Part 1 uses 1–5; Part 2 uses 0–10 (net scores). "na" = don't know / not applicable.
   var DIMENSIONS = [
-    { key:'fw', name:'Framework', items:[
-      ['fw_relevant','Standards are relevant to my operations'],
-      ['fw_proportionate','Requirements are proportionate to actual risk'],
-      ['fw_value','Requirements add value to quality and risk management'] ]},
-    { key:'sup', name:'Implementation support', items:[
-      ['sup_guidance','ESG guidance is clear and timely'],
-      ['sup_access','I can reach ESG staff when I need help'],
-      ['sup_roles','Roles and responsibilities are clear'] ]},
-    { key:'op', name:'Operational implications', items:[
-      ['op_effort','Time and effort for compliance is reasonable'],
-      ['op_delay','ESPF processes cause avoidable delays (higher = worse)'] ]},
-    { key:'inst', name:'Institutionalization', items:[
-      ['inst_routine','ESPF is routine practice in my unit'],
-      ['inst_understand','I understand core concepts well enough to apply them'] ]}
+    { key:'p1', name:'Part 1 · Statements (1–5)', items:[
+      ['r1_2','1.2 Requirements applied in proportion to E&S risk'],
+      ['r1_3','1.3 Requirements effective in managing E&S risks'],
+      ['r1_6','1.6 Effort or resources for E&S work well spent'],
+      ['r2_4','2.4 Roles clear at each phase of the cycle'],
+      ['r2_7','2.7 Overall, ESG support is effective'],
+      ['r4_1','4.1 E&S part of normal project work on my team'] ]},
+    { key:'p2', name:'Part 2 · Recommendation (0–10)', items:[
+      ['n1','1.N Recommend the ESPF to another development bank'],
+      ['n2',"2.N Recommend seeking ESG's advice beyond required steps"],
+      ['n3',"3.N Recommend my team's day-to-day practice"],
+      ['n4','4.N Recommend ESPF training and guidance'] ]}
   ];
+  var GROUP_LABELS = {
+    senior_mgmt:'Senior management (VPS)', esg_leadership:'ESG leadership', division_unit_chief:'Division or unit chief',
+    country_office_leadership:'Country office leadership', risk_management:'Risk management (RMG/ESR)', oversight:'Oversight and accountability',
+    hq:'Headquarters', country_office:'Country office or other office', prefer_not:'Prefer not to say'
+  };
+  function groupLabel(v){ return GROUP_LABELS[v] || v; }
   var RATING_KEYS = DIMENSIONS.reduce(function(a,d){ return a.concat(d.items.map(function(i){ return i[0]; })); }, []);
-  var OPEN_ITEMS = [
-    ['open_works','What works well'],
-    ['open_obstacle','Biggest obstacle'],
-    ['open_obstacle_source','Where the obstacle comes from'],
-    ['open_change','One practical change']
-  ];
+  var OPEN_ITEMS = [];
   var MIN_GROUP = 5;
 
   var STATE = { stages: [], responses: [] };
@@ -610,13 +654,15 @@
   // ---------- Render ----------
   function renderTopbar(){
     var tb = document.getElementById('topbar');
-    var planActive = (currentTab!=='admin' && currentTab!=='ask') ? ' active':'';
+    var planActive = (currentTab!=='admin' && currentTab!=='ask' && currentTab!=='notes') ? ' active':'';
+    var nOver = notesOverdueCount();
     var nNew = unreviewedCount();
     var email = SESSION && SESSION.user ? SESSION.user.email : '';
     tb.innerHTML =
       '<span class="user-chip">'+esc(email)+'<button id="signOutBtn">Sign out</button></span>' +
       '<button class="toplevel-btn'+planActive+'" data-tab="overview">Work Plan</button>' +
       '<button class="toplevel-btn'+(currentTab==='ask'?' active':'')+'" data-tab="ask">Explore the Evidence</button>' +
+      '<button class="toplevel-btn'+(currentTab==='notes'?' active':'')+'" data-tab="notes">Interview notes'+(nOver?'<span class="toplevel-badge" title="Notes past the 24-hour mark">'+nOver+'</span>':'')+'</button>' +
       '<button class="toplevel-btn'+(currentTab==='admin'?' active':'')+'" data-tab="admin">Admin'+(nNew?'<span class="toplevel-badge" title="Unreviewed submissions">'+nNew+'</span>':'')+'</button>';
     tb.querySelectorAll('.toplevel-btn').forEach(function(btn){
       btn.addEventListener('click', function(){ goTab(btn.getAttribute('data-tab')); });
@@ -645,6 +691,18 @@
       body.querySelectorAll('[data-ask-example]').forEach(function(el){
         el.addEventListener('click', function(){ document.getElementById('chat-input').value = el.textContent; sendChatMessage(); });
       });
+    } else if (currentTab === 'notes'){
+      var recent = NOTES.slice(0, 15);
+      body.innerHTML = '<div class="rail-section"><h4>Interview notes</h4>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55;margin-bottom:10px;">Complete within 24 hours of each interview. No names of people, operations or units. Only the Root Change team can see this tab.</div>' +
+        (recent.length ? recent.map(function(n){ return '<button class="rail-q" data-rail-note="'+n.id+'">'+esc(n.interview_code)+' · '+(n.status==='submitted'?'submitted':(noteOverdue(n)?'overdue':'draft'))+'</button>'; }).join('') : '') +
+        '<button class="rail-q" data-rail-new>+ New interview notes</button></div>';
+      body.querySelectorAll('[data-rail-note]').forEach(function(el){ el.addEventListener('click', async function(){
+        if (NOTE_EDIT && NOTE_EDIT.dirty && (NOTE_EDIT.data.details||{}).code){ if (!(await saveNote())) return; }
+        openNote(el.getAttribute('data-rail-note')); }); });
+      body.querySelectorAll('[data-rail-new]').forEach(function(el){ el.addEventListener('click', async function(){
+        if (NOTE_EDIT && NOTE_EDIT.dirty && (NOTE_EDIT.data.details||{}).code){ if (!(await saveNote())) return; }
+        newNote(); }); });
     } else if (currentTab === 'admin'){
       body.innerHTML = '<div class="rail-section"><h4>About this tab</h4>' +
         '<div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55;">Shows what has arrived from each web form, how complete it is, and which groups are covered. Nothing reaches Explore the Evidence until you mark it <b>Included</b>.<br><br>The Admin badge counts submissions nobody has reviewed yet. This page checks for new arrivals every minute while it is open.</div></div>';
@@ -697,10 +755,12 @@
     if (currentTab==='overview') main.innerHTML = renderOverview();
     else if (currentTab==='ask') main.innerHTML = renderAsk();
     else if (currentTab==='admin') main.innerHTML = renderAdmin();
+    else if (currentTab==='notes') main.innerHTML = renderNotesTab();
     else main.innerHTML = renderStage(findStage(currentTab));
     wireInteractions();
     if (currentTab==='ask'){ renderChatMessages(); wireChatInteractions(); }
     if (currentTab==='admin') wireAdmin();
+    if (currentTab==='notes') wireNotes();
   }
 
   function statBlock(label,value,sub){
@@ -866,8 +926,8 @@
 
     // Forms registry
     html += '<div class="admin-section"><h3>Forms</h3><div class="meta">Each form writes straight into Supabase. Respondents can submit but can’t read anything back.</div>';
-    html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Anonymous staff survey</span><span class="live-tag on">Receiving</span><span class="live-tag off">Draft questions</span></div>';
-    html += '<div class="desc">10 rating items across the four review dimensions, 4 open questions, English and Spanish. No names, emails, or IP addresses are stored. '+(surveyDecided?'Use was agreed at inception.':'The TOR makes this optional — the go/no-go decision is on the Inception page.')+'</div>';
+    html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview rating form</span><span class="live-tag on">Receiving</span></div>';
+    html += '<div class="desc">Completed by each interviewee in the last four minutes of the interview: six 1–5 statements and four 0–10 recommendation questions (Annex C), in English and Spanish. Add <b>?lang=es</b> to the link to open it in Spanish. No names or emails are stored, and only the date of submission is kept, never the time.</div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(SURVEY_URL)+'" id="surveyLink"><button class="ghost-btn" data-copy-link>Copy link</button><a class="ghost-btn" href="'+esc(SURVEY_URL)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     ['Interview notes','Focus group notes','Document review log'].forEach(function(n){
       html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">'+n+'</span><span class="live-tag off">Not set up</span></div><div class="desc">Not connected yet — can be added the same way once the template is agreed in Phase 2.</div></div>';
@@ -879,8 +939,8 @@
 
     // Coverage by group
     html += '<div class="admin-section"><h3>Who has responded</h3><div class="meta">Groups below '+MIN_GROUP+' included responses are too small to report on separately — the assistant folds them into the overall picture.</div>';
-    html += coverageTable('Stakeholder group', countBy(rows,'stakeholder_group'), countBy(included,'stakeholder_group'), true);
-    html += '<div style="height:10px"></div>' + coverageTable('Project-cycle phase', countBy(rows,'project_cycle_phase'), countBy(included,'project_cycle_phase'), false);
+    html += coverageTable('Role group', countBy(rows,'stakeholder_group').map(function(x){ return [groupLabel(x[0]), x[1]]; }), countBy(included,'stakeholder_group').map(function(x){ return [groupLabel(x[0]), x[1]]; }), true);
+    html += '<div style="height:10px"></div>' + coverageTable('Based at', countBy(rows,'role_level').map(function(x){ return [groupLabel(x[0]), x[1]]; }), countBy(included,'role_level').map(function(x){ return [groupLabel(x[0]), x[1]]; }), false);
     html += '<div style="height:10px"></div>' + coverageTable('Language', countBy(rows,'language').map(function(x){ return [x[0]==='es'?'Spanish':(x[0]==='en'?'English':x[0]), x[1]]; }), countBy(included,'language').map(function(x){ return [x[0]==='es'?'Spanish':(x[0]==='en'?'English':x[0]), x[1]]; }), false);
     html += '</div>';
 
@@ -922,18 +982,18 @@
     var isFresh = !lastSeenThisVisit || r.submitted_at > lastSeenThisVisit;
     var html = '<div class="resp '+r.review_status+'">';
     html += '<button class="resp-head" data-resp-toggle="'+r.id+'"><div>';
-    html += '<div class="resp-title">'+(isFresh?'<span class="fresh-dot" title="New since your last visit"></span>':'')+esc(r.stakeholder_group||'Group not stated')+'</div>';
-    html += '<div class="resp-sub">'+esc([r.role_level, r.project_cycle_phase, r.espf_experience?('ESPF: '+r.espf_experience):null, r.language==='es'?'Spanish':'English'].filter(Boolean).join(' · '))+'</div>';
-    html += '<div class="resp-sub">Received '+fmtDateTime(r.submitted_at)+' ('+relTime(r.submitted_at)+') · '+n+'/'+RATING_KEYS.length+' ratings · '+o+'/'+OPEN_ITEMS.length+' open answers</div>';
+    html += '<div class="resp-title">'+(isFresh?'<span class="fresh-dot" title="New since your last visit"></span>':'')+esc(r.stakeholder_group?groupLabel(r.stakeholder_group):'Role group not stated')+'</div>';
+    html += '<div class="resp-sub">'+esc([r.role_level?groupLabel(r.role_level):null, r.project_cycle_phase, r.espf_experience?('ESPF: '+r.espf_experience):null, r.language==='es'?'Spanish':'English'].filter(Boolean).join(' · '))+'</div>';
+    html += '<div class="resp-sub">Received '+fmtDate(String(r.submitted_at).slice(0,10))+' · '+n+'/'+RATING_KEYS.length+' rated'+(OPEN_ITEMS.length?' · '+o+'/'+OPEN_ITEMS.length+' open answers':'')+'</div>';
     html += '</div><div class="resp-right"><span class="rs-tag '+r.review_status+'">'+(r.review_status==='new'?'To review':r.review_status)+'</span>';
-    html += '<span class="complete-meter" title="Ratings answered">'+RATING_KEYS.map(function(k){ return '<span class="'+(typeof a[k]==='number'?'on':'')+'"></span>'; }).join('')+'</span></div></button>';
+    html += '<span class="complete-meter" title="Questions answered">'+RATING_KEYS.map(function(k){ return '<span class="'+((typeof a[k]==='number'||a[k]==='na')?'on':'')+'"></span>'; }).join('')+'</span></div></button>';
     if (openResp[r.id]){
       html += '<div class="resp-body"><div class="resp-grid">';
       DIMENSIONS.forEach(function(d){
         html += '<div class="dim">'+esc(d.name)+'</div>';
         d.items.forEach(function(it){
           var v = a[it[0]];
-          html += '<div>'+esc(it[1])+'</div><div class="v">'+(typeof v==='number'?(v===0?'?':v):'—')+'</div>';
+          html += '<div>'+esc(it[1])+'</div><div class="v">'+(typeof v==='number'?v:(v==='na'?'N/A':'—'))+'</div>';
         });
       });
       html += '</div>';
@@ -1013,6 +1073,321 @@
     host.querySelector('[data-toast-go]').addEventListener('click', function(){ host.innerHTML=''; adminFilter='new'; goTab('admin'); });
     setTimeout(function(){ host.innerHTML=''; }, 12000);
   }
+
+  // ---------- Interview notes (Annex E1 as an online form; team only, no interviewee names) ----------
+  var NOTE_CODES = [
+    ['F1','Relevance of the ten ESPS'],['F2','Proportionate to risk'],['F3','Aligned with good practice'],['F4','Effective, adds value'],['F5','Development effectiveness'],['F6','What in the framework should change'],
+    ['S1','ESG guidance, quality and timing'],['S2','Access to ESG staff'],['S3','Roles and arrangements across the cycle'],['S4','Communication about the ESPF'],['S5','Capacity building'],['S6','Overall ESG support'],['S7','Arrangements beyond ESG'],
+    ['O1','Time, effort, resources'],['O2','Effects on preparation and implementation'],['O3','Transaction costs'],['O4','Bottlenecks, what works, efficiencies'],
+    ['I1','Embedded in routine practice'],['I2','Concepts understood'],['I3','Teams’ own role vs ESG'],
+    ['X1','Source: requirement, support or conditions'],['X2','Convergence and divergence'],['X3','What to keep'],['X4','What to change first']
+  ];
+  var NOTE_INTERVIEWERS = [['Evan Bloom','Evan Bloom'],['Angela Serrano','Angela Serrano'],['Aaron Leonard','Aaron Leonard']];
+  var NOTE_ROLE_GROUPS = [['senior_mgmt','Senior management (VPS)'],['esg_leadership','ESG leadership'],['division_unit_chief','Division or unit chief'],['country_office_leadership','Country office leadership'],['risk_management','Risk management (RMG/ESR)'],['oversight','Oversight and accountability']];
+  var NOTE_BASED = [['hq','Headquarters'],['country_office','Country office']];
+  var NOTE_PHASES = [['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation_supervision','Implementation and supervision'],['closure','Closure']];
+  var NOTE_SOURCES = [['requirement','Requirement itself'],['support','Support around it'],['conditions','Conditions (staffing, time, budget, client capacity)'],['not_clear','Not clear']];
+
+
+  // Role-module questions from the Interview Protocol (Annex C). ★ = the module's lead question.
+  var NOTE_MODULES = [
+    ['A','A. Senior management (Vice-Presidency and ESG leadership)',[
+      ['A1','★ What was the ESPF meant to achieve for the Bank, and how far has it got there in five years? [F4, F5]'],
+      ['A2','How well is the ESPF positioned and resourced within the institution, compared with what it asks of operations? [O1, S2]'],
+      ['A3','Which incentives or signals help or hinder good E&S work across the vice-presidencies? [I3]'],
+      ['A4','Looking at the next phase, what are the two or three decisions that matter most? Who needs to make them? [X4]'],
+      ['A5','How would you know, in two years, that implementation has improved? What would you look at? [indicator framework]'],
+      ['A6','ESG leadership: Where is ESG’s own support strongest? Where is it most stretched, and why? [S1, S2, X1]'],
+      ['A7','ESG leadership: What would you most want operational colleagues to understand about ESG’s role, including how it differs from RMG/ESR’s? [S3]'] ]],
+    ['B','B. Division and unit chiefs',[
+      ['B1','★ Across your division’s portfolio, how has the ESPF changed the way operations are prepared and supervised? [O1, O2]'],
+      ['B2','Where are the biggest costs, delays or trade-offs for your teams? Where has it made the work better? [O1, O4, F4]'],
+      ['B3','How does your division work with ESG, and separately with RMG/ESR? Is the difference clear to your teams? What does each add, and where are the pain points? [S3, S6, S7]'],
+      ['B4','Are there sector-specific issues the framework or its support doesn’t handle well? [F1, F2]'],
+      ['B5','How do your teams build E&S capacity? Has the division made E&S part of its own way of working? [S5, I1, I3]'] ]],
+    ['C','C. Country office leadership',[
+      ['C1','★ How does the ESPF play out in your relationship with government counterparts and executing agencies? [O3]'],
+      ['C2','What does applying the ESPF ask of borrowers with limited capacity? What helps them meet it? [O3, O4]'],
+      ['C3','How do grievances and difficult E&S issues get handled from the country office? Where does that work, and where doesn’t it? [O2, S3]'],
+      ['C4','How well do country office teams and headquarters (ESG, RMG/ESR, sector divisions) coordinate on E&S? [S2, S3, X2]'],
+      ['C5','How does your country context shape what’s proportionate and what’s workable? [F2, X2]'] ]],
+    ['D','D. Risk management (RMG/ESR leadership)',[
+      ['D1','★ How does RMG/ESR’s role, as part of the 2nd line, complement ESG’s? Is that division of labor clear to operational teams? [S3, S7]'],
+      ['D2','How well does the risk rating reflect actual risk? Where does it lead to too much, or too little, scrutiny? [F2]'],
+      ['D3','Where do reviews and escalations add value, and where do they add time without much benefit? [S7, O1, O4]'],
+      ['D4','What patterns do you see across the portfolio that the ESPF’s next phase should address? [O4, X4]'] ]],
+    ['E','E. Oversight and accountability (audit and compliance; MICI)',[
+      ['E1','★ Looking across your function’s work since 2021, what patterns does it reveal about how the ESPF is applied in practice? [F4, O2, X1]'],
+      ['E2','Are those patterns mainly about the requirements, the support, or how operations are set up and supervised? [X1]'],
+      ['E3','Which parts of the framework are hardest to apply consistently? Why? [F2, F6]'],
+      ['E4','How are lessons from your function’s work fed back into operations and ESG? Does that loop work? [S4, I1]'],
+      ['E5','What would most reduce the problems your function sees most often? [X4]'] ]]
+  ];
+  var ROLE_TO_MODULE = { senior_mgmt:'A', esg_leadership:'A', division_unit_chief:'B', country_office_leadership:'C', risk_management:'D', oversight:'E' };
+  function moduleQuestions(m){ var f=NOTE_MODULES.filter(function(x){ return x[0]===m; })[0]; return f?f[2]:[]; }
+  function questionText(qid){ var out=''; NOTE_MODULES.forEach(function(m){ m[2].forEach(function(q){ if (q[0]===qid) out=q[1]; }); }); return out; }
+  var NOTES = [];               // rows from idb_interview_notes
+  var NOTE_EDIT = null;         // {id, status, data, dirty}
+  var NOTE_SAVE_STATE = '';     // '', 'saving', 'saved', 'error:<msg>'
+  var NOTES_FILTER = 'all';
+  var NOTES_DELEGATED = false;
+  function mark(){ NOTE_EDIT.dirty = true; if (NOTE_SAVE_STATE!=='saving'){ NOTE_SAVE_STATE=''; refreshSaveLabel(); } }
+
+  async function loadNotes(){
+    var r = await sb.from('idb_interview_notes').select('id,interview_code,interview_date,interviewer,role_group,based_at,status,updated_at,updated_by,submitted_at,created_by').order('interview_date', {ascending:false, nullsFirst:true});
+    if (r.error) throw new Error(r.error.message);
+    NOTES = r.data || [];
+  }
+  function noteDueDate(n){ if (!n.interview_date) return null; var d=new Date(n.interview_date+'T12:00:00'); d.setDate(d.getDate()+1); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function noteOverdue(n){ var due=noteDueDate(n); return n.status!=='submitted' && due && todayISO() > due; }
+  function notesOverdueCount(){ return NOTES.filter(noteOverdue).length; }
+  function nextInterviewCode(){
+    var max=0; NOTES.forEach(function(n){ var m=/^INT-(\d+)$/.exec(n.interview_code||''); if (m) max=Math.max(max, parseInt(m[1],10)); });
+    var k=max+1; return 'INT-'+(k<10?'0':'')+k;
+  }
+  function labelOf(list, v){ var f=list.filter(function(x){ return x[0]===v; })[0]; return f?f[1]:(v||''); }
+
+  // --- path helpers on NOTE_EDIT.data ---
+  function getP(obj, path){ return path.split('.').reduce(function(o,k){ return (o==null)?undefined:o[k]; }, obj); }
+  function setP(obj, path, val){
+    var ks=path.split('.'), o=obj;
+    for (var i=0;i<ks.length-1;i++){ var k=ks[i]; if (o[k]==null || typeof o[k]!=='object') o[k] = /^\d+$/.test(ks[i+1]) ? [] : {}; o=o[k]; }
+    o[ks[ks.length-1]] = val;
+  }
+  function nv(path){ var v=getP(NOTE_EDIT.data, path); return v==null?'':v; }
+
+  // --- field builders ---
+  function fText(path, label, opts){ opts=opts||{};
+    return '<label class="nt-field'+(opts.cls?' '+opts.cls:'')+'"><span class="nt-label">'+esc(label)+(opts.req?' <em>*</em>':'')+'</span><input type="'+(opts.type||'text')+'" data-f="'+path+'" value="'+esc(nv(path))+'"'+(opts.ph?' placeholder="'+esc(opts.ph)+'"':'')+(opts.min!=null?' min="'+opts.min+'"':'')+'></label>'; }
+  function fArea(path, label, hint, rows){
+    return '<label class="nt-field nt-wide"><span class="nt-label">'+esc(label)+'</span>'+(hint?'<span class="nt-hint">'+esc(hint)+'</span>':'')+'<textarea rows="'+(rows||3)+'" data-f="'+path+'">'+esc(nv(path))+'</textarea></label>'; }
+  function fSelect(path, label, list, opts){ opts=opts||{}; var cur=nv(path);
+    return '<label class="nt-field"><span class="nt-label">'+esc(label)+(opts.req?' <em>*</em>':'')+'</span><select data-f="'+path+'"><option value="">—</option>'+list.map(function(o){ return '<option value="'+esc(o[0])+'"'+(cur===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select></label>'; }
+  function fRadio(path, label, list){ var cur=nv(path);
+    return '<div class="nt-field nt-wide"><span class="nt-label">'+esc(label)+'</span><div class="nt-chips">'+list.map(function(o){
+      return '<label class="nt-chip"><input type="radio" name="'+path+'" data-f="'+path+'" value="'+esc(o[0])+'"'+(cur===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'; }).join('')+
+      (cur?'<button type="button" class="nt-clear" data-clear="'+path+'">clear</button>':'')+'</div></div>'; }
+  function fChecks(path, label, list){ var cur=getP(NOTE_EDIT.data, path)||[];
+    return '<div class="nt-field nt-wide"><span class="nt-label">'+esc(label)+'</span><div class="nt-chips">'+list.map(function(o){
+      return '<label class="nt-chip"><input type="checkbox" data-multi="'+path+'" value="'+esc(o[0])+'"'+(cur.indexOf(o[0])>=0?' checked':'')+'><span>'+esc(o[1])+'</span></label>'; }).join('')+'</div></div>'; }
+  function fCheck(path, label){ return '<label class="nt-chip nt-single"><input type="checkbox" data-bool="'+path+'"'+(getP(NOTE_EDIT.data,path)?' checked':'')+'><span>'+esc(label)+'</span></label>'; }
+  function ntSection(num, title, inner, note){ return '<section class="nt-sec"><h3>'+(num?'<span class="nt-num">'+num+'</span>':'')+esc(title)+'</h3>'+(note?'<div class="nt-secnote">'+note+'</div>':'')+'<div class="nt-grid">'+inner+'</div></section>'; }
+
+  function renderNotesTab(){ return NOTE_EDIT ? renderNoteEditor() : renderNotesList(); }
+
+  function renderNotesList(){
+    var nSub = NOTES.filter(function(n){ return n.status==='submitted'; }).length;
+    var nDraft = NOTES.length - nSub, nOver = notesOverdueCount();
+    var html = '<div class="page-head"><div class="kicker">Root Change team only</div><h2>Interview notes</h2>';
+    html += '<div class="meta">One record per interview, following the Interview Notes Template (Annex E1). No names of people, operations or units. Notes are due within 24 hours: by the end of the day after the interview.</div></div>';
+    html += '<div class="stat-strip">'+statBlock('Interviews logged', NOTES.length, 'of 15 planned')+statBlock('Submitted', nSub, 'notes complete')+statBlock('Drafts', nDraft, 'still being written')+statBlock('Overdue', nOver, 'past the 24-hour mark')+'</div>';
+    html += '<div class="nt-toolbar"><button class="note-save-btn" data-note-new>+ New interview notes</button>';
+    html += [['all','All'],['draft','Drafts'],['submitted','Submitted']].map(function(f){ return '<button class="filter-btn'+(NOTES_FILTER===f[0]?' on':'')+'" data-note-filter="'+f[0]+'">'+f[1]+'</button>'; }).join('')+'</div>';
+    var rows = NOTES.filter(function(n){ return NOTES_FILTER==='all' || n.status===NOTES_FILTER; });
+    if (!rows.length) html += '<div class="alerts-empty">'+(NOTES.length?'Nothing in this view.':'No interview notes yet. Start one after your first interview.')+'</div>';
+    else {
+      html += '<table class="coverage-table nt-list"><thead><tr><th>Code</th><th>Date</th><th>Interviewer</th><th>Role group</th><th>Based at</th><th>Status</th><th>Last saved</th></tr></thead><tbody>';
+      rows.forEach(function(n){
+        var st = n.status==='submitted' ? '<span class="nt-tag ok">Submitted</span>' : (noteOverdue(n) ? '<span class="nt-tag over">Overdue</span>' : '<span class="nt-tag draft">Draft'+(noteDueDate(n)?' · due '+fmtDate(noteDueDate(n)):'')+'</span>');
+        html += '<tr class="nt-row" data-note-open="'+n.id+'"><td><b>'+esc(n.interview_code)+'</b></td><td>'+(n.interview_date?fmtDate(n.interview_date):'—')+'</td><td>'+esc(n.interviewer||'—')+'</td><td>'+esc(labelOf(NOTE_ROLE_GROUPS,n.role_group)||'—')+'</td><td>'+esc(labelOf(NOTE_BASED,n.based_at)||'—')+'</td><td>'+st+'</td><td>'+esc(relTime(n.updated_at))+(n.updated_by?' · '+esc(n.updated_by.split('@')[0]):'')+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    return html;
+  }
+
+  function renderNoteEditor(){
+    var d = NOTE_EDIT.data;
+    var html = '<div class="nt-head"><button class="ghost-btn" data-note-back>← All interview notes</button><span class="nt-save" id="ntSave">'+noteSaveLabel()+'</span></div>';
+    html += '<div class="page-head"><div class="kicker">Interview notes · '+(NOTE_EDIT.status==='submitted'?'submitted':'draft')+'</div><h2>'+esc(nv('details.code')||'New interview')+'</h2>';
+    html += '<div class="meta">Write what the interviewee said, not your interpretation, except where a field asks for your reading. Remove names of people, operations and units as you go. Drafts save automatically every 15 seconds.</div></div>';
+
+    html += ntSection('', 'Interview details',
+      fText('details.code','Interview code',{req:1,ph:'INT-01'}) +
+      fText('details.date','Date',{req:1,type:'date'}) +
+      fText('details.length','Length (minutes)',{type:'number',min:0}) +
+      fSelect('details.interviewer','Interviewer',NOTE_INTERVIEWERS,{req:1}) +
+      fSelect('details.note_taker','Note-taker',NOTE_INTERVIEWERS.concat([['none_recorded','None (recorded)']])) +
+      fSelect('details.language','Language',[['en','English'],['es','Spanish']]) +
+      fSelect('details.role_group','Role group',NOTE_ROLE_GROUPS,{req:1}) +
+      fSelect('details.based_at','Based at',NOTE_BASED,{req:1}) +
+      fRadio('details.recorded','Recorded?',[['yes','Yes'],['no','No']]) +
+      fRadio('details.esg_intro','ESG introduction at start?',[['yes','Yes'],['no','No']]) +
+      fRadio('details.pre_espf','Worked under the policies before the ESPF?',[['yes','Yes'],['no','No'],['unknown','Not known']]) +
+      fChecks('details.deep_areas','Deep areas for this interview',[['framework','Framework'],['support','Support'],['operations','Operations'],['routine','Routine']]));
+
+    html += ntSection('1', 'Vantage point', fArea('vantage.notes','How does the ESPF show up in their work today? How has that changed since 2021? [X2]','',3));
+
+    html += ntSection('2', 'Their example',
+      fArea('example.what','What happened? [O2]','No operation names.',3) +
+      fChecks('example.phase','Phase',NOTE_PHASES) +
+      fChecks('example.who','Who was involved? [S3]',[['esg','ESG'],['rmg_esr','RMG/ESR'],['project_team','Project team'],['management','Management'],['borrower','Borrower or executing agency'],['other','Other']]) +
+      fArea('example.esg_esr_roles','If both ESG and RMG/ESR were involved, what did each do? [S3]','',2) +
+      fRadio('example.risk','Operation risk, if mentioned',[['high','High'],['substantial','Substantial'],['moderate','Moderate'],['low','Low']]) +
+      fText('example.sector','Sector, if mentioned') + '<div class="nt-field">'+fCheck('example.cofinanced','Co-financed')+'</div>' +
+      fRadio('example.outcome','How did it go? [F4, S6]',[['well','Went well'],['badly','Went badly'],['mixed','Mixed']]) +
+      fArea('example.stands_out','What stands out for them?','',2) +
+      fArea('example.why','What made it go that way? [X1]','',2) +
+      fRadio('example.source','… mainly about the',NOTE_SOURCES) +
+      fArea('example.typical','Is this typical? [X2]','',2));
+
+    html += ntSection('3', 'Core sweep',
+      fArea('core.framework','Framework: how well do requirements fit the risks? Value? Compared with other banks? [F1–F6]','',3) +
+      fRadio('core.fit','Fit to risk',[['too_much','Too much'],['about_right','About right'],['too_little','Too little'],['depends','Depends']]) +
+      fArea('core.support','Support: how well does ESG support work, and how are roles divided? What does each of ESG and RMG/ESR add, and where are the pain points? Where do hand-offs break down? [S1–S7]','',3) +
+      fRadio('core.distinction','ESG vs RMG/ESR difference clear?',[['yes','Yes'],['partly','Partly'],['no','No']]) +
+      fArea('core.operations','Operations: time, effort and cost. Where do things get stuck? What helps? [O1–O4]','',3) +
+      fRadio('core.ops_source','Mainly about',NOTE_SOURCES) +
+      fArea('core.routine','Routine: is the ESPF part of normal work, or a separate step? Whose job is E&S quality? [I1–I3]','',3));
+
+    var mod = nv('deep.module') || ROLE_TO_MODULE[nv('details.role_group')] || '';
+    if (mod && !nv('deep.module')) setP(NOTE_EDIT.data, 'deep.module', mod);
+    var deep = fSelect('deep.module','Role module', NOTE_MODULES.map(function(m){ return [m[0], m[1]]; }), {}).replace('<option value="'+mod+'">','<option value="'+mod+'" selected>');
+    deep += '<div class="nt-field nt-secnote" style="align-self:end">Ask the ★ question, then one or two more from the interviewee’s deep areas. The module is set from the role group; change it if needed.</div>';
+    var qs = moduleQuestions(mod).concat([['other','Other question (type it below)']]);
+    for (var i=0;i<3;i++){
+      var qid = nv('deep.'+i+'.qid');
+      deep += '<label class="nt-field nt-wide"><span class="nt-label">Question '+(i+1)+'</span><select data-f="deep.'+i+'.qid"'+(mod?'':' disabled')+'><option value="">'+(mod?'— choose a question —':'Choose a role group or module first')+'</option>'+
+        qs.map(function(q){ return '<option value="'+q[0]+'"'+(qid===q[0]?' selected':'')+'>'+esc(q[1])+'</option>'; }).join('')+'</select></label>';
+      if (qid==='other') deep += fText('deep.'+i+'.question','Question asked',{cls:'nt-wide'});
+      deep += fArea('deep.'+i+'.notes','Key points','',3);
+    }
+    html += ntSection('4', 'Deep areas (role module)', deep);
+
+    html += ntSection('5', 'Keep one, change one',
+      fArea('keepchange.keep','One thing to keep [X3]','',2) +
+      fArea('keepchange.change','One thing to change first [X4]','',2) +
+      fRadio('keepchange.about','The change is about the',[['framework','Framework itself'],['support','Support'],['operations','How operations are set up']]) +
+      fArea('keepchange.what_it_takes','What would it take, and who would need to own it?','',2) +
+      fArea('keepchange.could_go_wrong','What could go wrong?','',2));
+
+    html += ntSection('6', 'Closing',
+      fArea('closing.anything_else','Anything we didn’t ask that we should understand?','',2) +
+      fText('closing.referrals','Referrals (number only; names go to the review lead)',{type:'number',min:0}) +
+      fRadio('closing.rating_form','Rating form',[['completed','Completed before disconnecting'],['emailed','Link emailed'],['not_done','Not done']]));
+
+    var q=''; for (var j=0;j<3;j++){ q += fArea('quotes.'+j+'.text','Quote '+(j+1)+' (word for word, original language, nothing identifying)','',2) + fText('quotes.'+j+'.about','About (topic or code)',{cls:'nt-wide'}); }
+    html += ntSection('7', 'Best quotes', q);
+
+    html += ntSection('8', 'Quick review (10 minutes, after the call)',
+      fArea('review.takeaways','Top three takeaways','',3) +
+      fArea('review.new','What was new?','',2) +
+      fArea('review.confirmed','What confirmed earlier interviews?','',2) +
+      fArea('review.contradicted','What contradicted them?','',2) +
+      fArea('review.test_next','What should later interviews test?','',2) +
+      fArea('review.affected','Anything that affected the conversation (time cut, interruptions, someone else present)','',2) +
+      fRadio('review.areas.framework','Framework reached',[['deep','Deep'],['brief','Brief'],['not','Not reached']]) +
+      fRadio('review.areas.support','Support reached',[['deep','Deep'],['brief','Brief'],['not','Not reached']]) +
+      fRadio('review.areas.operations','Operations reached',[['deep','Deep'],['brief','Brief'],['not','Not reached']]) +
+      fRadio('review.areas.routine','Routine reached',[['deep','Deep'],['brief','Brief'],['not','Not reached']]));
+
+    html += ntSection('', 'Sign-off',
+      fRadio('signoff.method','Completed by',[['manual','Option 1: manual'],['ai_checked','Option 2: AI pre-fill, checked by interviewer']]) +
+      fText('signoff.initials','Interviewer initials'));
+
+    html += '<div class="nt-actions"><div id="ntMsg" class="nt-msg"></div>';
+    html += '<button class="ghost-btn" data-note-save>Save draft</button>';
+    if (NOTE_EDIT.status==='submitted') html += '<button class="ghost-btn" data-note-unsubmit>Move back to draft</button><button class="note-save-btn" data-note-submit>Save changes</button>';
+    else html += '<button class="note-save-btn" data-note-submit>Submit notes</button>';
+    if (NOTE_EDIT.id && NOTE_EDIT.status!=='submitted') html += '<button class="closeout-reopen nt-del" data-note-delete>Delete this draft</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function noteSaveLabel(){
+    if (NOTE_SAVE_STATE==='saving') return 'Saving…';
+    if (NOTE_SAVE_STATE==='saved') return 'All changes saved';
+    if (NOTE_SAVE_STATE.indexOf('error:')===0) return 'Not saved: '+esc(NOTE_SAVE_STATE.slice(6));
+    return NOTE_EDIT && NOTE_EDIT.dirty ? 'Unsaved changes' : (NOTE_EDIT && NOTE_EDIT.id ? 'Saved' : 'Not saved yet');
+  }
+  function refreshSaveLabel(){ var el=document.getElementById('ntSave'); if (el) el.textContent = noteSaveLabel(); }
+  function ntMsg(text, isErr){ var el=document.getElementById('ntMsg'); if (el){ el.textContent=text; el.className='nt-msg'+(text?(isErr?' err':' ok'):''); } }
+
+  async function saveNote(newStatus){
+    if (!NOTE_EDIT) return false;
+    var d = NOTE_EDIT.data, det = d.details || {};
+    var code = String(det.code||'').trim();
+    if (!code){ NOTE_SAVE_STATE='error:add an interview code first'; refreshSaveLabel(); return false; }
+    var status = newStatus || NOTE_EDIT.status || 'draft';
+    var row = { interview_code: code, interview_date: det.date || null, interviewer: det.interviewer || null, role_group: det.role_group || null, based_at: det.based_at || null, status: status, data: d };
+    NOTE_SAVE_STATE='saving'; refreshSaveLabel();
+    var res = NOTE_EDIT.id ? await sb.from('idb_interview_notes').update(row).eq('id', NOTE_EDIT.id).select('id,status').single()
+                           : await sb.from('idb_interview_notes').insert(row).select('id,status').single();
+    if (res.error){
+      var m = /duplicate key|unique/i.test(res.error.message) ? 'interview code '+code+' is already used' : res.error.message;
+      NOTE_SAVE_STATE='error:'+m; refreshSaveLabel(); return false;
+    }
+    NOTE_EDIT.id = res.data.id; NOTE_EDIT.status = res.data.status; NOTE_EDIT.dirty = false;
+    NOTE_SAVE_STATE='saved'; refreshSaveLabel();
+    loadNotes().then(function(){ renderTopbar(); }).catch(function(){});
+    return true;
+  }
+  setInterval(function(){ if (currentTab==='notes' && NOTE_EDIT && NOTE_EDIT.dirty && NOTE_SAVE_STATE!=='saving' && (NOTE_EDIT.data.details||{}).code) saveNote(); }, 15000);
+
+  async function openNote(id){
+    var r = await sb.from('idb_interview_notes').select('*').eq('id', id).single();
+    if (r.error){ showToast('Could not open these notes: '+r.error.message); return; }
+    NOTE_EDIT = { id: r.data.id, status: r.data.status, data: r.data.data || {}, dirty: false };
+    NOTE_SAVE_STATE=''; renderAll(); window.scrollTo(0,0);
+  }
+  function newNote(){
+    NOTE_EDIT = { id:null, status:'draft', dirty:true, data:{ details:{ code: nextInterviewCode(), date: todayISO() } } };
+    var me = SESSION && SESSION.user ? SESSION.user.email : '';
+    NOTE_INTERVIEWERS.forEach(function(p){ var first=p[0].split(' ')[0].toLowerCase(); if (me.toLowerCase().indexOf(first)===0) NOTE_EDIT.data.details.interviewer = p[0]; });
+    NOTE_SAVE_STATE=''; renderAll(); window.scrollTo(0,0);
+  }
+  function rerenderEditorKeepScroll(){ var y=window.scrollY; renderAll(); window.scrollTo(0,y); }
+
+  function wireNotes(){
+    var main = document.getElementById('main');
+    main.querySelectorAll('[data-note-new]').forEach(function(b){ b.addEventListener('click', newNote); });
+    main.querySelectorAll('[data-note-filter]').forEach(function(b){ b.addEventListener('click', function(){ NOTES_FILTER=b.getAttribute('data-note-filter'); renderAll(); }); });
+    main.querySelectorAll('[data-note-open]').forEach(function(tr){ tr.addEventListener('click', function(){ openNote(tr.getAttribute('data-note-open')); }); });
+    if (!NOTE_EDIT) return;
+
+    if (!NOTES_DELEGATED){ NOTES_DELEGATED = true;
+    main.addEventListener('input', function(e){
+      if (currentTab!=='notes' || !NOTE_EDIT) return;
+      var el=e.target, f=el.getAttribute && el.getAttribute('data-f');
+      if (f && el.type!=='radio'){ setP(NOTE_EDIT.data, f, el.type==='number' ? (el.value===''?'':Number(el.value)) : el.value); mark();
+        if (f==='details.code'){ var h=main.querySelector('.page-head h2'); if (h) h.textContent = el.value || 'New interview'; } }
+    });
+    main.addEventListener('change', function(e){
+      if (currentTab!=='notes' || !NOTE_EDIT) return;
+      var el=e.target;
+      if (el.type==='radio' && el.getAttribute('data-f')){ setP(NOTE_EDIT.data, el.getAttribute('data-f'), el.value); mark(); rerenderEditorKeepScroll(); }
+      else if (el.tagName==='SELECT' && el.getAttribute('data-f')){ var fp=el.getAttribute('data-f'); setP(NOTE_EDIT.data, fp, el.value); if (/^deep\.\d+\.qid$/.test(fp) && el.value!=='other') setP(NOTE_EDIT.data, fp.replace('qid','question'), questionText(el.value)); mark(); if (fp==='deep.module' || /^deep\.\d+\.qid$/.test(fp) || fp==='details.role_group') rerenderEditorKeepScroll(); }
+      else if (el.getAttribute && el.getAttribute('data-multi')){
+        var p=el.getAttribute('data-multi'), arr=(getP(NOTE_EDIT.data,p)||[]).slice(), i=arr.indexOf(el.value);
+        if (el.checked && i<0) arr.push(el.value); if (!el.checked && i>=0) arr.splice(i,1);
+        setP(NOTE_EDIT.data, p, arr); mark();
+      }
+      else if (el.getAttribute && el.getAttribute('data-bool')){ setP(NOTE_EDIT.data, el.getAttribute('data-bool'), el.checked); mark(); if (/\.concern$/.test(el.getAttribute('data-bool'))) rerenderEditorKeepScroll(); }
+    });
+    }
+    main.querySelectorAll('[data-clear]').forEach(function(b){ b.addEventListener('click', function(){ setP(NOTE_EDIT.data, b.getAttribute('data-clear'), ''); mark(); rerenderEditorKeepScroll(); }); });
+    main.querySelectorAll('[data-note-back]').forEach(function(b){ b.addEventListener('click', async function(){
+      if (NOTE_EDIT.dirty && (NOTE_EDIT.data.details||{}).code){ var ok = await saveNote(); if (!ok) return; }
+      NOTE_EDIT=null; NOTE_SAVE_STATE=''; await loadNotes().catch(function(){}); renderAll(); window.scrollTo(0,0);
+    }); });
+    main.querySelectorAll('[data-note-save]').forEach(function(b){ b.addEventListener('click', async function(){ var ok=await saveNote(); ntMsg(ok?'Draft saved.':'', !ok); }); });
+    main.querySelectorAll('[data-note-submit]').forEach(function(b){ b.addEventListener('click', async function(){
+      var det = NOTE_EDIT.data.details || {}, miss=[];
+      [['code','interview code'],['date','date'],['interviewer','interviewer'],['role_group','role group'],['based_at','based at']].forEach(function(x){ if (!det[x[0]]) miss.push(x[1]); });
+      if (miss.length){ ntMsg('Before submitting, add: '+miss.join(', ')+'.', true); return; }
+      var ok = await saveNote('submitted');
+      if (ok){ ntMsg('Notes submitted. Thank you.'); renderTopbar(); var k=document.querySelector('.page-head .kicker'); if (k) k.textContent='Interview notes · submitted'; }
+      else ntMsg('Not submitted. '+noteSaveLabel(), true);
+    }); });
+    main.querySelectorAll('[data-note-unsubmit]').forEach(function(b){ b.addEventListener('click', async function(){ var ok=await saveNote('draft'); if (ok) rerenderEditorKeepScroll(); }); });
+    main.querySelectorAll('[data-note-delete]').forEach(function(b){ b.addEventListener('click', async function(){
+      if (b.getAttribute('data-armed')!=='1'){ b.setAttribute('data-armed','1'); b.textContent='Click again to delete this draft for good'; return; }
+      var r = await sb.from('idb_interview_notes').delete().eq('id', NOTE_EDIT.id);
+      if (r.error){ ntMsg('Could not delete: '+r.error.message, true); return; }
+      NOTE_EDIT=null; await loadNotes().catch(function(){}); renderAll();
+    }); });
+  }
+  window.addEventListener('beforeunload', function(e){ if (NOTE_EDIT && NOTE_EDIT.dirty){ e.preventDefault(); e.returnValue=''; } });
 
   // ---------- Explore the Evidence ----------
   var CHAT_FUNCTION_URL = SUPABASE_URL + '/functions/v1/idb-chat';
@@ -1240,6 +1615,7 @@
     try{
       await loadState();
       await loadResponses();
+      try { await loadNotes(); } catch(e){ console.warn('Interview notes not loaded:', e.message); }
       rememberIds();
       renderAll();
       updateSaveIndicator('ok');
