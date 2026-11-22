@@ -330,11 +330,6 @@
     --paper:#F7F5F0; --ink:#18212B; --ink-soft:#56636F; --line:#DCD8CE;
     --tint:#E5ECF3;
   }
-  .owner-evan{ background:#E6EEF8; color:#1A3A6B; }
-  .owner-aaron{ background:#E8F5E9; color:#1B5E20; }
-  .owner-angela{ background:#F3E5F5; color:#4A0072; }
-  .owner-idb{ background:#FEF0E6; color:#8B3A0A; }
-  .owner-focal{ background:#FFF9E6; color:#6B4A00; }
   .journey{ grid-template-columns:repeat(3,1fr); }
   .stat .value{ font-size:21px; }
   .toplevel-badge{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--rust); color:#fff; font-family:'IBM Plex Mono',monospace; font-size:10.5px; margin-left:7px; }
@@ -413,6 +408,48 @@
   .review-row .exc{ background:var(--ink-soft); }
   .toast{ position:fixed; right:18px; bottom:18px; background:var(--crimson-deep); color:#fff; padding:12px 16px; border-radius:8px; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:50; max-width:320px; }
   .toast button{ all:unset; cursor:pointer; color:var(--gold); font-weight:700; margin-left:10px; }
+  /* info tooltips on phases and activities */
+  .ms{ overflow:visible; }
+  .info-tip{ position:relative; display:inline-flex; vertical-align:middle; }
+  .info-btn{ all:unset; cursor:pointer; width:17px; height:17px; border-radius:50%; background:var(--ink-soft); color:#fff; font:italic 700 11px Georgia,serif; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .info-btn:hover, .info-btn:focus-visible, .info-tip.open .info-btn{ background:var(--gold-deep); outline:none; }
+  .info-bubble{ position:absolute; top:calc(100% + 8px); left:-12px; z-index:40; width:340px; max-width:80vw; background:var(--crimson-deep); color:#fff; font-family:'Open Sans',sans-serif; font-size:12.5px; font-weight:400; font-style:normal; line-height:1.55; letter-spacing:0; text-transform:none; text-align:left; padding:11px 13px; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.22); opacity:0; visibility:hidden; transition:opacity .12s ease; pointer-events:none; }
+  .info-tip:hover .info-bubble, .info-tip:focus-within .info-bubble, .info-tip.open .info-bubble{ opacity:1; visibility:visible; pointer-events:auto; }
+  .page-head h2 .info-tip{ margin-left:8px; }
+  /* responsibility picker + people table */
+  .assign-btn{ all:unset; cursor:pointer; font-size:10.5px; font-weight:700; color:var(--crimson); border:1px dashed var(--crimson); padding:1px 8px; border-radius:10px; }
+  .assign-btn:hover{ background:var(--tint); }
+  .assign-panel{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; padding:9px 10px; background:var(--paper); border:1px solid var(--line); border-radius:6px; }
+  .assign-panel .hint{ width:100%; font-size:11px; color:var(--ink-soft); }
+  .assign-opt{ display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; padding:4px 10px 4px 7px; border-radius:14px; border:1.5px solid var(--line); background:var(--paper-raised); }
+  .assign-opt input{ margin:0; accent-color:var(--crimson); }
+  .assign-opt.on{ border-color:var(--crimson); }
+  .people-table{ width:100%; border-collapse:collapse; background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); font-size:13px; }
+  .people-table th{ text-align:left; font-size:11px; color:var(--ink-soft); font-weight:700; padding:9px 10px; border-bottom:1.5px solid var(--line); white-space:nowrap; }
+  .people-table td{ padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .people-table tr:last-child td{ border-bottom:none; }
+  .people-table tr.inactive td{ opacity:.55; }
+  .people-table input[type=text]{ width:100%; min-width:90px; font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); }
+  .people-table select{ font:inherit; font-size:12px; padding:5px 6px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); }
+  .people-table .n{ font-family:'IBM Plex Mono',monospace; font-size:12px; white-space:nowrap; }
+  .people-table .act{ white-space:nowrap; text-align:right; }
+  .swatch{ display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:middle; border:1px solid rgba(0,0,0,.1); }
+  .people-wrap{ overflow-x:auto; }
+  .person-list{ margin:6px 0 0; padding-left:18px; font-size:12px; color:var(--ink-soft); }
+  .start-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:-8px 0 18px; font-size:13px; }
+  .start-label{ font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; font-weight:700; }
+  .start-row input[type=date]{ font:inherit; font-size:13px; padding:5px 8px; border:1.5px solid var(--line); border-radius:5px; background:var(--paper-raised); color:var(--ink); }
+  .payment-strip{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:24px; }
+  .pay{ border:1px solid var(--line); border-radius:var(--radius); background:var(--paper-raised); padding:11px 13px; }
+  .pay.done{ border-color:var(--teal); background:var(--teal-tint); }
+  .pay-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .pay-amt{ font-family:'Montserrat',sans-serif; font-weight:800; font-size:16px; color:var(--crimson); }
+  .pay-date{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); }
+  .pay-what{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; line-height:1.45; }
+  .pay-state{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; margin-top:6px; color:var(--ink-soft); }
+  .pay.done .pay-state{ color:var(--teal); }
+  .pay.overdue .pay-state{ color:var(--rust); }
+  @media (max-width:780px){ .payment-strip{ grid-template-columns:1fr; } .info-bubble{ position:fixed; top:auto; bottom:16px; left:16px; right:16px; width:auto; max-width:none; } }
   @media (max-width:780px){ .journey{ grid-template-columns:repeat(2,1fr); } .resp-head{ grid-template-columns:1fr; } .resp-right{ align-items:flex-start; flex-direction:row; } }
 
   /* ---- Interview notes ---- */
@@ -465,9 +502,11 @@
   <div class="signin-card">
     <span class="eyebrow">IDB × Root Change</span>
     <h1>ESPF Perception Review</h1>
-    <p>This tracker holds IDB Confidential Information, so it's limited to the Root Change team. Enter your work email and we'll send you a sign-in link.</p>
+    <p id="signinIntro">This tracker holds IDB Confidential Information, so it's limited to the Root Change team. Sign in with your work email and password.</p>
     <input type="email" id="signinEmail" placeholder="you@rootchange.org" autocomplete="email">
-    <button class="note-save-btn" id="signinBtn">Email me a sign-in link</button>
+    <input type="password" id="signinPassword" placeholder="Password" autocomplete="current-password">
+    <button class="note-save-btn" id="signinBtn">Sign in</button>
+    <div style="margin-top:12px"><button class="closeout-reopen" id="createLink">First time here? Create your password</button></div>
     <div class="signin-msg" id="signinMsg"></div>
   </div>
 </div>
@@ -502,18 +541,24 @@
   // ---------- Supabase (rc-pipeline project, shared with other Root Change tools) ----------
   var SUPABASE_URL = 'https://bgnraddjhuoumvyjwgzj.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_kroBXluUVUoSYYbJNugifQ_Hr5cFANt';
-  // Where the anonymous survey page is published. Update after deploying it to GitHub Pages.
+  // The anonymous survey is deployed as its own GitHub Pages repo (idb-espf-survey).
   var SURVEY_URL = new URL('idb-espf-rating-form.html', window.location.href).href;
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   var SESSION = null;
 
-  var OWNERS = {
-    evan:   { label:'Evan Bloom', cls:'owner-evan' },
-    aaron:  { label:'Aaron Leonard', cls:'owner-aaron' },
-    angela: { label:'Angela Serrano', cls:'owner-angela' },
-    idb:    { label:'IDB (David Maier)', cls:'owner-idb' },
-    focal:  { label:'VPS/ESG focal point', cls:'owner-focal' }
-  };
+  // People who can be responsible for activities live in idb_people (editable on the People page).
+  // Activity owners are stored as a list of person ids on each activity.
+  var PEOPLE = [];
+  var CHIP_COLORS = [
+    ['#E6EEF8|#1A3A6B','Blue'], ['#F3E5F5|#4A0072','Purple'], ['#E8F5E9|#1B5E20','Green'], ['#FEF0E6|#8B3A0A','Orange'],
+    ['#FFF9E6|#6B4A00','Gold'], ['#E0F2F1|#00594F','Teal'], ['#FCE4EC|#880E4F','Rose'], ['#ECEFF1|#37474F','Grey']
+  ];
+  function personById(id){ return PEOPLE.filter(function(p){ return p.id===id; })[0]; }
+  function personLabel(id){ var p=personById(id); return p ? p.name : id; }
+  async function loadPeople(){
+    var r = await sb.from('idb_people').select('*').order('sort_order');
+    if (!r.error && r.data) PEOPLE = r.data;
+  }
 
   // Item key for the interview rating form (idb-espf-rating-form.html), same numbers and wording as Annex C.
   // Part 1 uses 1–5; Part 2 uses 0–10 (net scores). "na" = don't know / not applicable.
@@ -541,7 +586,7 @@
   var OPEN_ITEMS = [];
   var MIN_GROUP = 5;
 
-  var STATE = { stages: [], responses: [] };
+  var STATE = { stages: [], responses: [], startDate: '2026-10-19' };
   var DATA_SOURCES = [];
   var currentTab = 'overview';
   var openNotes = {};
@@ -559,22 +604,45 @@
   async function loadState(){
     var r = await Promise.all([
       sb.from('idb_pipeline_stages').select('*').order('sort_order'),
-      sb.from('idb_pipeline_milestones').select('*').order('sort_order')
+      sb.from('idb_pipeline_milestones').select('*').order('sort_order'),
+      sb.from('idb_project_settings').select('start_date').eq('id', 1).maybeSingle()
     ]);
     if (r[0].error || r[1].error) throw new Error((r[0].error||r[1].error).message);
+    STATE.startDate = (r[2].data && r[2].data.start_date) || '2026-10-19';
     var milestones = r[1].data;
     STATE.stages = r[0].data.map(function(s){
       return {
-        id:s.id, num:s.num, name:s.name, label:s.label, dates:s.dates, payment:s.payment, exitTest:s.exit_test,
+        id:s.id, num:s.num, name:s.name, label:s.label, dates:s.dates, payment:s.payment, exitTest:s.exit_test, info:s.info||'',
+        startOffset:s.start_offset, endOffset:s.end_offset,
         closedOn:s.closed_on||null, closedNote:s.closed_note||'',
         milestones: milestones.filter(function(m){ return m.stage_id===s.id; }).map(function(m){
-          return { id:m.id, title:m.title, sub:m.sub||'', detail:m.detail||'', date:m.date, type:m.type,
+          return { id:m.id, title:m.title, sub:m.sub||'', detail:m.detail||'', info:m.info||'', date:m.date, type:m.type, linked:m.offset_days!=null,
             status:m.status, owners:m.owners||[], outputs:m.outputs||[], notes:m.notes||'', decisionRecord:m.decision_record||'' };
         })
       };
     });
     if (!STATE.stages.length) throw new Error('No work plan rows are visible to this account. Ask Evan to add your email to the team list.');
+    resolveSchedule();
   }
+  // Every scheduled date runs off the project start date. Phase ranges come from
+  // start + offsets, and {date:<activity id>} in any text shows that activity's current date.
+  function addDays(iso, n){ var d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function fmtRange(a, b){
+    var A=a.split('-'), B=b.split('-');
+    var left = MONTHS[+A[1]-1]+' '+(+A[2])+(A[0]!==B[0]?', '+A[0]:'');
+    return left+' \u2013 '+MONTHS[+B[1]-1]+' '+(+B[2])+', '+B[0];
+  }
+  function fillDates(text){
+    return String(text||'').replace(/\{date:([\w-]+)\}/g, function(_, id){ var r=findMs(id); return r ? fmtDate(r.m.date) : ''; });
+  }
+  function resolveSchedule(){
+    STATE.stages.forEach(function(s){
+      if (s.startOffset!=null && s.endOffset!=null) s.dates = fmtRange(addDays(STATE.startDate, s.startOffset), addDays(STATE.startDate, s.endOffset));
+      s.payment = fillDates(s.payment); s.exitTest = fillDates(s.exitTest); s.info = fillDates(s.info);
+      s.milestones.forEach(function(m){ m.info = fillDates(m.info); m.detail = fillDates(m.detail); });
+    });
+  }
+  function finalAcceptanceDate(){ var inv = invoiceMs(); return inv.length ? inv[inv.length-1].m.date : addDays(STATE.startDate, 102); }
   async function loadResponses(){
     var r = await sb.from('idb_survey_responses').select('*').order('submitted_at', {ascending:false});
     if (r.error) throw new Error(r.error.message);
@@ -598,7 +666,10 @@
     var d = Math.round(h/24); return d+' day'+(d===1?'':'s')+' ago';
   }
   function statusLabel(s){ return s==='done'?'Done':(s==='in_progress'?'In progress':'Not started'); }
-  function ownerChip(k){ var o=OWNERS[k]; return o?'<span class="owner-chip '+o.cls+'">'+esc(o.label)+'</span>':''; }
+  function ownerChip(k){
+    var p = personById(k), c = ((p && p.color) || '#ECEFF1|#37474F').split('|');
+    return '<span class="owner-chip" style="background:'+esc(c[0])+';color:'+esc(c[1])+'" title="'+esc(p ? (p.role ? p.name+' \u00b7 '+p.role : p.name) : k)+'">'+esc(personLabel(k))+'</span>';
+  }
 
   function jmDot(m){
     var cls='jm-dot '+m.status+(m.type==='decision'?' decision':'');
@@ -629,25 +700,25 @@
 
   // ---------- Example questions for Explore the Evidence ----------
   var ASK_SECTIONS = [
-    { name:'The Framework itself', qs:[
-      'Do staff see the ESPF standards as relevant and proportionate to the risks of their operations?',
-      'Where do respondents say the Framework adds real value, and where does it feel like box-ticking?'
+    { name:'1 · The Framework itself', qs:[
+      'How do staff and leadership see the relevance and proportionality of the ESPF standards?',
+      'Where do respondents say the Framework adds real value?'
     ]},
-    { name:'Implementation support', qs:[
-      'How do respondents rate the clarity and timeliness of ESG guidance?',
-      'Is access to ESG staff experienced differently across stakeholder groups?'
+    { name:'2 · Implementation support', qs:[
+      'How do respondents experience ESG guidance, communication and role clarity?',
+      'Is support experienced differently by role, seniority or project-cycle phase?'
     ]},
-    { name:'Operational implications', qs:[
-      'What do respondents say about time, effort, and avoidable delays?',
-      'When people name their biggest obstacle, do they attribute it to the policy, support, or broader operations?'
+    { name:'3 · Operational implications', qs:[
+      'What do respondents say about time, effort, transaction costs and bottlenecks?',
+      'How embedded is the ESPF in routine practice, according to respondents?'
     ]},
-    { name:'Institutionalization', qs:[
-      'How embedded is the ESPF in routine practice, according to respondents?',
-      'What practical changes do respondents recommend most often for the next phase?'
+    { name:'Across the three areas', qs:[
+      'When people name their biggest obstacle, do they trace it to the policy, the support, or broader operations?',
+      'Which practical improvements come up most often, and how specific are they?'
     ]},
     { name:'Our work plan', qs:[
       'What is due in the next three weeks, and who owns it?',
-      'What has to happen before we can invoice the first payment?'
+      'What has to be in place before we invoice Payment 2 on December 10?'
     ]}
   ];
 
@@ -711,6 +782,7 @@
         : (STATE.stages.some(function(s){ return stageAlertStatus(s)==='upcoming'; }) ? 'upcoming' : null);
       var html = '<nav class="tabs">' + tabBtn('overview','Overview',null,overviewAlert);
       STATE.stages.forEach(function(s){ html += tabBtn(s.id, s.name, stageProgress(s), stageAlertStatus(s)); });
+      html += tabBtn('people', 'People', null, null);
       body.innerHTML = html + '</nav>';
       body.querySelectorAll('.tab-btn').forEach(function(btn){
         btn.addEventListener('click', function(){ goTab(btn.getAttribute('data-tab')); });
@@ -719,7 +791,7 @@
   }
   function tabBtn(id,label,prog,alert){
     var active = currentTab===id ? ' active':'';
-    var n = id==='overview' ? '—' : (findStage(id).closedOn ? '✓' : (findStage(id).num===0?'M':findStage(id).num));
+    var n = id==='overview' ? '—' : id==='people' ? '•' : (findStage(id).closedOn ? '✓' : (findStage(id).num===0?'M':findStage(id).num));
     var dot = alert ? '<span class="tab-alert-dot '+alert+'" title="'+(alert==='overdue'?'Has overdue milestones':'Has milestones due soon')+'"></span>' : '';
     var pr = prog ? '<span class="tab-progress">'+prog.done+'/'+prog.total+'</span>' : '';
     return '<button class="tab-btn'+active+'" data-tab="'+id+'"><span class="n">'+n+'</span><span>'+esc(label)+'</span>'+dot+pr+'</button>';
@@ -729,10 +801,10 @@
     var dates = allMs().map(function(x){ return x.m.date; });
     return { start: dates.reduce(function(a,b){ return b<a?b:a; }), end: dates.reduce(function(a,b){ return b>a?b:a; }) };
   }
-  // Week 1 of the TOR schedule starts Monday Oct 19, 2026 (inception).
-  var WEEK1 = '2026-10-19', TOTAL_WEEKS = 17;
+  // Week 1 begins on the project start date; the schedule runs to final acceptance (Invoice 3).
   function weekLabel(){
-    var now = new Date(todayISO()), start = new Date(WEEK1);
+    var TOTAL_WEEKS = Math.ceil((new Date(finalAcceptanceDate())-new Date(STATE.startDate))/86400000/7);
+    var now = new Date(todayISO()), start = new Date(STATE.startDate);
     var daysIn = Math.round((now-start)/86400000);
     if (daysIn < 0){ var d=-daysIn; return 'Week 1 starts in '+d+' day'+(d===1?'':'s'); }
     var wk = Math.floor(daysIn/7)+1;
@@ -740,10 +812,9 @@
     return 'Week '+wk+' of '+TOTAL_WEEKS;
   }
   function timeElapsedLabel(){
-    var b = scheduleBounds();
-    var start = new Date(b.start), end = new Date(b.end), now = new Date(todayISO());
+    var start = new Date(STATE.startDate), end = new Date(finalAcceptanceDate()), now = new Date(todayISO());
     var span = Math.round((end-start)/86400000), intoRaw = Math.round((now-start)/86400000);
-    if (intoRaw < 0) return 'Not started<small> · begins in '+(-intoRaw)+' days</small>';
+    if (intoRaw < 0){ var dd=-intoRaw; return dd+'<small> day'+(dd===1?'':'s')+' to start</small>'; }
     return Math.min(intoRaw, span)+'<small> / '+span+' days</small>';
   }
 
@@ -755,14 +826,66 @@
     if (currentTab==='overview') main.innerHTML = renderOverview();
     else if (currentTab==='ask') main.innerHTML = renderAsk();
     else if (currentTab==='admin') main.innerHTML = renderAdmin();
+    else if (currentTab==='people') main.innerHTML = renderPeople();
     else if (currentTab==='notes') main.innerHTML = renderNotesTab();
     else main.innerHTML = renderStage(findStage(currentTab));
     wireInteractions();
     if (currentTab==='ask'){ renderChatMessages(); wireChatInteractions(); }
     if (currentTab==='admin') wireAdmin();
+    if (currentTab==='people') wirePeople();
     if (currentTab==='notes') wireNotes();
   }
 
+  var startEditing = false;
+  var assignOpen = {};
+  function renderAssignPanel(m){
+    var opts = PEOPLE.filter(function(p){ return p.active || m.owners.indexOf(p.id)>=0; });
+    return '<div class="assign-panel"><span class="hint">Who is responsible? Changes save as you click.</span>'+opts.map(function(p){
+      var on = m.owners.indexOf(p.id)>=0;
+      return '<label class="assign-opt'+(on?' on':'')+'"><input type="checkbox" data-assign-ms="'+m.id+'" data-person="'+esc(p.id)+'"'+(on?' checked':'')+'>'+esc(p.name)+(p.active?'':' (inactive)')+'</label>';
+    }).join('')+'</div>';
+  }
+  function setOwner(msId, personId, on){
+    var r=findMs(msId); if (!r) return;
+    var set = r.m.owners.filter(function(x){ return x!==personId; });
+    if (on) set.push(personId);
+    var order = PEOPLE.map(function(p){ return p.id; });
+    set.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+    r.m.owners = set;
+    var y = window.scrollY; renderAll(); window.scrollTo(0,y);
+    persist('idb_pipeline_milestones', msId, { owners:set, updated_at:new Date().toISOString() });
+  }
+  function fmtWeekday(iso){ var d=new Date(iso+'T12:00:00'); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]+', '+fmtDate(iso); }
+  async function applyStartDate(){
+    var v = (document.getElementById('startInput')||{}).value;
+    if (!v || v===STATE.startDate){ startEditing=false; renderAll(); return; }
+    var diff = Math.round((new Date(v)-new Date(STATE.startDate))/86400000);
+    var n = allMs().filter(function(x){ return x.m.linked; }).length;
+    if (!window.confirm('Move the start to '+fmtWeekday(v)+'? All '+n+' scheduled activities shift '+Math.abs(diff)+' day'+(Math.abs(diff)===1?'':'s')+' '+(diff>0?'later':'earlier')+'. This changes the plan for everyone.')) return;
+    updateSaveIndicator('busy');
+    var res = await sb.rpc('idb_set_start_date', { new_start: v });
+    if (res.error){ updateSaveIndicator('error'); window.alert('Could not move the schedule: '+res.error.message); return; }
+    startEditing = false;
+    await loadState(); renderAll(); updateSaveIndicator('ok');
+  }
+  var tipSeq = 0;
+  function infoTip(text, label){
+    if (!text) return '';
+    var id = 'tip'+(++tipSeq);
+    return '<span class="info-tip"><button type="button" class="info-btn" aria-label="More about '+esc(label)+'" aria-describedby="'+id+'">i</button><span class="info-bubble" role="tooltip" id="'+id+'">'+esc(text)+'</span></span>';
+  }
+  // Payments: the three invoice milestones, in date order.
+  function invoiceMs(){ return allMs().filter(function(x){ return /Invoice \d/.test(x.m.title); }).sort(function(a,b){ return a.m.date<b.m.date?-1:1; }); }
+  function paymentStrip(){
+    var inv = invoiceMs(); if (!inv.length) return '';
+    return '<div class="payment-strip">'+inv.map(function(x,i){
+      var m=x.m, flag=msFlag(m), done=m.status==='done';
+      var amt=(m.sub.match(/\$[\d,]+/)||[''])[0], pct=(m.sub.match(/\d+%/)||[''])[0];
+      var state = done ? 'Invoiced' : (flag==='overdue' ? 'Not yet invoiced \u00b7 date passed' : (flag==='upcoming'?'Due soon':'Upcoming'));
+      return '<div class="pay'+(done?' done':'')+(flag==='overdue'?' overdue':'')+'"><div class="pay-top"><span class="pay-amt">'+esc(amt)+' <small style="font-size:11px;font-family:\'Open Sans\';font-weight:600;color:var(--ink-soft)">'+esc(pct)+'</small></span><span class="pay-date">'+fmtDate(m.date)+'</span></div>'+
+        '<div class="pay-what">Payment '+(i+1)+' \u00b7 '+esc(x.s.payment ? x.s.payment.split(' \u2014 ')[1] || m.title : m.title)+' '+infoTip(m.info, m.title)+'</div><div class="pay-state">'+state+'</div></div>';
+    }).join('')+'</div>';
+  }
   function statBlock(label,value,sub){
     return '<div class="stat"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="sub">'+esc(sub)+'</div></div>';
   }
@@ -779,18 +902,29 @@
     var upcoming = allD.filter(function(x){ return msFlag(x.m)==='upcoming'; });
     var curStage = STATE.stages.filter(function(s){ return !s.closedOn; })[0] || STATE.stages[STATE.stages.length-1];
     var bounds = scheduleBounds();
-    var paid = allD.filter(function(x){ return /^Invoice/.test(x.m.title) && x.m.status==='done'; }).length;
+    var invs = invoiceMs();
+    var paid = invs.filter(function(x){ return x.m.status==='done'; }).length;
+    var nextInv = invs.filter(function(x){ return x.m.status!=='done'; })[0];
 
     var html = '<div class="page-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;">';
     html += '<div><div class="kicker">Internal Perception Review of the First Five Years of ESPF Implementation</div><h2 style="margin:4px 0 0;">Delivery pipeline overview</h2></div>';
     html += '<button class="print-btn" data-print-workplan>🖶 Print / save as PDF</button></div>';
+    html += '<div class="start-row"><span class="start-label">Project start</span><strong>'+fmtWeekday(STATE.startDate)+'</strong>'+
+      infoTip('Every scheduled date in the plan is counted from this day. Changing it moves all activities, phase ranges and payment dates by the same number of days. Contract signing (Oct 14) stays fixed.', 'project start')+
+      (startEditing ? '<input type="date" id="startInput" value="'+STATE.startDate+'"><button class="note-save-btn" data-start-apply>Move schedule</button><button class="closeout-reopen" data-start-cancel>Cancel</button>'
+                    : '<button class="closeout-reopen" data-start-edit>Change</button>')+'</div>';
+    var inv2 = invoiceMs()[1];
+    if (inv2 && inv2.m.status!=='done' && inv2.m.date > '2026-12-14'){
+      html += '<div class="alerts"><button class="alert-row overdue" data-goto="'+inv2.s.id+'"><span class="flag">Check</span><span>Payment 2 now falls on '+fmtDate(inv2.m.date)+', after IDB\u2019s Dec 14 payment closure</span><span class="a-owner">'+esc(inv2.s.name)+'</span></button></div>';
+    }
 
     html += '<div class="stat-strip">';
     html += statBlock('Current stage', esc(curStage.name), curStage.label);
-    html += statBlock('Time elapsed', timeElapsedLabel(), fmtDate(bounds.start)+' – '+fmtDate(bounds.end)+' · contract ends Mar 15, 2027');
+    html += statBlock('Time elapsed', timeElapsedLabel(), 'Start '+fmtDate(STATE.startDate)+' \u2192 final acceptance '+fmtDate(finalAcceptanceDate())+' \u00b7 contract ends Mar 15, 2027');
     html += statBlock('Overall progress', overallPct+'<small>%</small>', doneDeliv+' of '+totalDeliv+' milestones done');
-    html += statBlock('Invoiced', paid+'<small> of 3</small>', '$20k · $10k · $10k against $40,000 ceiling');
+    html += statBlock('Invoiced', paid+'<small> of '+invs.length+'</small>', nextInv ? 'Next: '+(nextInv.m.sub.match(/\$[\d,]+/)||[''])[0]+' on '+fmtDate(nextInv.m.date) : 'All payments invoiced');
     html += '</div>';
+    html += paymentStrip();
 
     html += '<div class="journey">';
     STATE.stages.forEach(function(s){
@@ -832,7 +966,7 @@
     var p = stageProgress(s);
     var html = '<button class="back-link" data-goto="overview">← Overview</button>';
     html += '<div class="page-head"><div class="kicker">'+(s.num===0?'Mobilization':'Phase '+s.num+' of 5')+'</div>';
-    html += '<h2>'+esc(s.name)+' — '+esc(s.label)+'</h2><div class="meta">'+esc(s.dates)+'</div></div>';
+    html += '<h2>'+esc(s.name)+' — '+esc(s.label)+infoTip(s.info, s.name)+'</h2><div class="meta">'+esc(s.dates)+'</div></div>';
     html += '<div class="stage-meta-strip">';
     html += '<div class="m"><div class="label">Milestones</div><div class="value">'+p.total+'</div></div>';
     html += '<div class="m"><div class="label">Progress</div><div class="value">'+p.pct+'%<small style="font-size:12px;font-family:\'Open Sans\'"> · '+p.done+'/'+p.total+'</small></div></div>';
@@ -842,10 +976,11 @@
       var flag = msFlag(m), isDecision = m.type==='decision';
       html += '<div class="ms '+m.status+(isDecision?' decision':'')+'"><div class="ms-row">';
       html += '<button class="status-btn" data-cycle="'+m.id+'" title="Click to change status"></button><div class="ms-body">';
-      html += '<div class="ms-title-row"><div class="ms-title">'+esc(m.title)+'</div>'+(isDecision?'<span class="decision-tag">Decision</span>':'')+'</div>';
+      html += '<div class="ms-title-row"><div class="ms-title">'+esc(m.title)+'</div>'+infoTip(m.info, m.title)+(isDecision?'<span class="decision-tag">Decision</span>':'')+'</div>';
       if (m.sub) html += '<div class="ms-sub">'+esc(m.sub)+'</div>';
       html += '<div class="ms-due'+(flag==='overdue'?' overdue-tag':(flag==='upcoming'?' upcoming-tag':''))+'">'+fmtDate(m.date)+(flag?' · '+(flag==='overdue'?'overdue':'due soon'):'')+'</div>';
-      html += '<div class="ms-owner-row">'+m.owners.map(ownerChip).join('')+'</div>';
+      html += '<div class="ms-owner-row">'+m.owners.map(ownerChip).join('')+'<button class="assign-btn" data-assign="'+m.id+'">'+(assignOpen[m.id]?'Done':(m.owners.length?'Change':'+ Assign'))+'</button></div>';
+      if (assignOpen[m.id]) html += renderAssignPanel(m);
       var hasNote = isDecision ? !!m.decisionRecord.trim() : !!m.notes.trim();
       html += '<button class="note-toggle" data-note-toggle="'+m.id+'">'+(openNotes[m.id]?'Hide detail':(isDecision?'Decision record & notes':'Detail & notes'))+(hasNote?'<span class="note-flag"></span>':'')+'</button>';
       if (openNotes[m.id]) html += renderMsDetail(m, isDecision);
@@ -885,6 +1020,81 @@
   }
   function legend(){
     return '<footer class="legend"><div class="lk"><span class="sw not_started"></span>Not started</div><div class="lk"><span class="sw in_progress"></span>In progress</div><div class="lk"><span class="sw done"></span>Done</div><div class="lk">Overdue / due-soon flags check dates against today</div></footer>';
+  }
+
+  // ---------- People & responsibilities ----------
+  var newPersonOpen = false;
+  function renderPeople(){
+    var all = allMs();
+    var html = '<button class="back-link" data-goto="overview">\u2190 Overview</button>';
+    html += '<div class="page-head"><div class="kicker">Work plan</div><h2>People & responsibilities</h2>';
+    html += '<div class="meta">Everyone who can be made responsible for an activity. Edit a name or role here and it updates everywhere; assign people on each activity with <b>Assign</b> or <b>Change</b>. Turning someone off hides them from new assignments but keeps their history.</div></div>';
+    html += '<div class="people-wrap"><table class="people-table"><thead><tr><th>Name</th><th>Organization</th><th>Role / notes</th><th>Color</th><th>Activities</th><th>Next due</th><th>Active</th><th></th></tr></thead><tbody>';
+    PEOPLE.forEach(function(p){
+      var mine = all.filter(function(x){ return x.m.owners.indexOf(p.id)>=0; });
+      var open = mine.filter(function(x){ return x.m.status!=='done'; }).sort(function(a,b){ return a.m.date<b.m.date?-1:1; });
+      html += '<tr class="'+(p.active?'':'inactive')+'" data-person-row="'+esc(p.id)+'">'+
+        '<td><input type="text" data-pf="name" value="'+esc(p.name)+'"></td>'+
+        '<td><input type="text" data-pf="organization" value="'+esc(p.organization)+'"></td>'+
+        '<td><input type="text" data-pf="role" value="'+esc(p.role)+'"></td>'+
+        '<td>'+colorSelect(p.color)+'</td>'+
+        '<td class="n">'+open.length+' open / '+mine.length+'</td>'+
+        '<td class="n">'+(open[0] ? fmtDate(open[0].m.date) : '\u2014')+'</td>'+
+        '<td><input type="checkbox" data-pf="active"'+(p.active?' checked':'')+' aria-label="Active"></td>'+
+        '<td class="act"><button class="note-save-btn" data-save-person="'+esc(p.id)+'">Save</button></td></tr>';
+    });
+    if (newPersonOpen){
+      html += '<tr data-person-row="__new"><td><input type="text" data-pf="name" placeholder="Name"></td><td><input type="text" data-pf="organization" placeholder="Organization"></td><td><input type="text" data-pf="role" placeholder="Role / notes"></td><td>'+colorSelect(CHIP_COLORS[PEOPLE.length % CHIP_COLORS.length][0])+'</td><td></td><td></td><td></td>'+
+        '<td class="act"><button class="note-save-btn" data-save-person="__new">Add</button></td></tr>';
+    }
+    html += '</tbody></table></div>';
+    if (!newPersonOpen) html += '<div style="margin-top:12px"><button class="ghost-btn" data-new-person>+ Add a person</button></div>';
+
+    html += '<h3 style="margin:30px 0 8px;font-size:14px;">Open activities by person</h3>';
+    PEOPLE.filter(function(p){ return p.active; }).forEach(function(p){
+      var open = all.filter(function(x){ return x.m.owners.indexOf(p.id)>=0 && x.m.status!=='done'; }).sort(function(a,b){ return a.m.date<b.m.date?-1:1; });
+      html += '<div style="margin-bottom:14px">'+ownerChip(p.id)+' <span style="font-size:12px;color:var(--ink-soft)">'+open.length+' open</span>';
+      if (open.length) html += '<ul class="person-list">'+open.slice(0,6).map(function(x){ return '<li><a href="#" data-goto-link="'+x.s.id+'" style="color:inherit">'+esc(x.m.title)+'</a> \u00b7 '+fmtDate(x.m.date)+'</li>'; }).join('')+(open.length>6?'<li>and '+(open.length-6)+' more</li>':'')+'</ul>';
+      html += '</div>';
+    });
+    return html;
+  }
+  function colorSelect(cur){
+    var known = CHIP_COLORS.some(function(c){ return c[0]===cur; });
+    var c0 = String(cur||CHIP_COLORS[0][0]).split('|')[0];
+    return '<span style="white-space:nowrap"><span class="swatch" style="background:'+esc(c0)+'"></span> <select data-pf="color">'+
+      (known?'':'<option value="'+esc(cur)+'" selected>Custom</option>')+
+      CHIP_COLORS.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===cur?' selected':'')+'>'+c[1]+'</option>'; }).join('')+'</select></span>';
+  }
+  function slugify(name){
+    var base = String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'person';
+    var id = base, i = 2; while (personById(id)) id = base+'-'+(i++);
+    return id;
+  }
+  async function savePerson(id){
+    var row = document.querySelector('[data-person-row="'+id+'"]'); if (!row) return;
+    var val = function(f){ var el=row.querySelector('[data-pf="'+f+'"]'); return el ? (el.type==='checkbox' ? el.checked : el.value.trim()) : null; };
+    var fields = { name: val('name'), organization: val('organization')||'', role: val('role')||'', color: val('color') };
+    if (!fields.name){ window.alert('Please enter a name.'); return; }
+    updateSaveIndicator('busy');
+    var res;
+    if (id==='__new'){
+      fields.id = slugify(fields.name); fields.active = true;
+      fields.sort_order = PEOPLE.reduce(function(a,p){ return Math.max(a,p.sort_order||0); },0)+1;
+      res = await sb.from('idb_people').insert(fields).select();
+      if (!res.error) newPersonOpen = false;
+    } else {
+      fields.active = val('active');
+      res = await sb.from('idb_people').update(fields).eq('id', id).select();
+    }
+    if (res.error || !res.data || !res.data.length){ updateSaveIndicator('error'); window.alert('Could not save: '+(res.error?res.error.message:'no permission')); return; }
+    await loadPeople(); updateSaveIndicator('ok'); renderAll();
+  }
+  function wirePeople(){
+    document.querySelectorAll('[data-save-person]').forEach(function(el){ el.addEventListener('click', function(){ savePerson(el.getAttribute('data-save-person')); }); });
+    var np = document.querySelector('[data-new-person]'); if (np) np.addEventListener('click', function(){ newPersonOpen=true; renderAll(); });
+    document.querySelectorAll('[data-pf="color"]').forEach(function(el){ el.addEventListener('change', function(){ var sw=el.parentNode.querySelector('.swatch'); if (sw) sw.style.background=el.value.split('|')[0]; }); });
+    document.querySelectorAll('[data-goto-link]').forEach(function(el){ el.addEventListener('click', function(e){ e.preventDefault(); goTab(el.getAttribute('data-goto-link')); }); });
   }
 
   // ---------- Admin panel ----------
@@ -1508,10 +1718,11 @@
   }
 
   // ---------- Printable work plan ----------
-  function printOwnerNames(o){ return (o||[]).map(function(k){ return OWNERS[k]?OWNERS[k].label:k; }).join(', '); }
+  function printOwnerNames(o){ return (o||[]).map(personLabel).join(', '); }
   function printMsBlock(m){
     var h='<div class="pw-ms"><div class="pw-ms-head"><div class="pw-ms-title">'+esc(m.title)+(m.type==='decision'?'<span class="pw-decision-tag">Decision point</span>':'')+'</div><div class="pw-ms-date">'+fmtDate(m.date)+'</div></div>';
     if (m.sub) h+='<div class="pw-ms-sub">'+esc(m.sub)+'</div>';
+    if (m.info) h+='<div class="pw-ms-detail">'+esc(m.info)+'</div>';
     if (m.detail) h+='<div class="pw-ms-detail">'+esc(m.detail)+'</div>';
     h+='<div class="pw-ms-row2"><span class="pw-ms-status '+m.status+'">'+statusLabel(m.status)+'</span>';
     if (m.owners.length) h+='<span><b>Responsible:</b> '+esc(printOwnerNames(m.owners))+'</span>';
@@ -1536,6 +1747,8 @@
     h+='</tbody></table></div>';
     STATE.stages.forEach(function(s){
       h+='<div class="pw-phase"><div class="pw-phase-head"><div class="pw-phase-kicker">'+(s.num===0?'Mobilization':'Phase '+s.num+' of 5')+'</div><h2>'+esc(s.name)+' — '+esc(s.label)+'</h2><div class="pw-phase-dates">'+esc(s.dates)+'</div></div>';
+      if (s.info) h+='<div class="pw-ms-detail" style="margin-bottom:12px">'+esc(s.info)+'</div>';
+      if (s.payment) h+='<div class="pw-ms-detail"><b>Payment:</b> '+esc(s.payment)+'</div>';
       if (s.closedOn) h+='<div class="pw-closed"><strong>Phase closed</strong>Closed out '+fmtDate(s.closedOn)+(s.closedNote?' — '+esc(s.closedNote):'')+'</div>';
       h+='<div class="pw-exit"><strong>This phase is complete when</strong>'+esc(s.exitTest)+'</div>';
       s.milestones.forEach(function(m){ h+=printMsBlock(m); });
@@ -1545,7 +1758,19 @@
   }
 
   // ---------- Interactions ----------
+  // Tap/click toggles a tooltip (hover and keyboard focus work without this).
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.info-btn') : null;
+    document.querySelectorAll('.info-tip.open').forEach(function(t){ if (!btn || t!==btn.parentNode) t.classList.remove('open'); });
+    if (btn){ e.preventDefault(); e.stopPropagation(); btn.parentNode.classList.toggle('open'); }
+  }, true);
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape') document.querySelectorAll('.info-tip.open').forEach(function(t){ t.classList.remove('open'); }); });
   function wireInteractions(){
+    document.querySelectorAll('[data-assign]').forEach(function(el){ el.addEventListener('click', function(){ var id=el.getAttribute('data-assign'); assignOpen[id]=!assignOpen[id]; var y=window.scrollY; renderAll(); window.scrollTo(0,y); }); });
+    document.querySelectorAll('[data-assign-ms]').forEach(function(el){ el.addEventListener('change', function(){ setOwner(el.getAttribute('data-assign-ms'), el.getAttribute('data-person'), el.checked); }); });
+    document.querySelectorAll('[data-start-edit]').forEach(function(el){ el.addEventListener('click', function(){ startEditing=true; renderAll(); }); });
+    document.querySelectorAll('[data-start-cancel]').forEach(function(el){ el.addEventListener('click', function(){ startEditing=false; renderAll(); }); });
+    document.querySelectorAll('[data-start-apply]').forEach(function(el){ el.addEventListener('click', applyStartDate); });
     document.querySelectorAll('[data-print-workplan]').forEach(function(el){ el.addEventListener('click', function(){ document.getElementById('printArea').innerHTML=renderPrintWorkPlan(); window.print(); }); });
     document.querySelectorAll('[data-goto]').forEach(function(el){ el.addEventListener('click', function(){ goTab(el.getAttribute('data-goto')); }); });
     document.querySelectorAll('[data-close-stage]').forEach(function(el){ el.addEventListener('click', function(){ closeStage(el.getAttribute('data-close-stage')); }); });
@@ -1613,7 +1838,7 @@
     document.getElementById('signin').hidden = true;
     document.getElementById('app').hidden = false;
     try{
-      await loadState();
+      await Promise.all([loadState(), loadPeople()]);
       await loadResponses();
       try { await loadNotes(); } catch(e){ console.warn('Interview notes not loaded:', e.message); }
       rememberIds();
@@ -1627,29 +1852,64 @@
       document.getElementById('main').innerHTML = '<div style="padding:40px;color:var(--rust)">Could not load the tracker ('+esc(e.message)+')</div>';
     }
   }
+  // Email + password sign-in (same pattern as the household retirement planner).
+  // Anyone can create an account, but an account alone sees nothing: the database
+  // rules and idb-chat only answer emails on idb_team_members.
+  var creating = false;
   function showSignin(){
     document.getElementById('signin').hidden = false;
     document.getElementById('app').hidden = true;
-    var btn=document.getElementById('signinBtn'), msg=document.getElementById('signinMsg'), inp=document.getElementById('signinEmail');
+    var btn=document.getElementById('signinBtn'), msg=document.getElementById('signinMsg'),
+        emailIn=document.getElementById('signinEmail'), pwIn=document.getElementById('signinPassword'),
+        link=document.getElementById('createLink');
+    function setMode(){
+      btn.textContent = creating ? 'Create password' : 'Sign in';
+      link.textContent = creating ? 'Already have a password? Sign in' : 'First time here? Create your password';
+      pwIn.placeholder = creating ? 'New password (10+ characters)' : 'Password';
+      pwIn.autocomplete = creating ? 'new-password' : 'current-password';
+      msg.className='signin-msg'; msg.textContent='';
+    }
+    link.addEventListener('click', function(){ creating=!creating; setMode(); });
     async function go(){
-      var email=inp.value.trim(); if (!email) return;
-      btn.disabled=true; msg.className='signin-msg'; msg.textContent='Sending…';
-      var res = await sb.auth.signInWithOtp({ email: email, options:{ emailRedirectTo: window.location.href.split('#')[0], shouldCreateUser:true } });
+      var email=emailIn.value.trim().toLowerCase(), password=pwIn.value;
+      if (!email || !password) return;
+      if (creating && password.length < 10){ msg.className='signin-msg err'; msg.textContent='Please use at least 10 characters.'; return; }
+      btn.disabled=true; msg.className='signin-msg'; msg.textContent='';
+      var res = creating ? await sb.auth.signUp({ email:email, password:password }) : await sb.auth.signInWithPassword({ email:email, password:password });
       btn.disabled=false;
-      if (res.error){ msg.className='signin-msg err'; msg.textContent=res.error.message; }
-      else msg.textContent='Check your inbox for a sign-in link from Supabase. You can close this tab.';
+      if (res.error){
+        msg.className='signin-msg err';
+        msg.textContent = /already registered/i.test(res.error.message) ? 'That email already has a password. Sign in instead.'
+          : /invalid login/i.test(res.error.message) ? 'Email or password doesn’t match.' : res.error.message;
+        return;
+      }
+      if (!res.data.session){ msg.className='signin-msg err'; msg.textContent='Supabase still asks for email confirmation. Turn off “Confirm email” in Supabase, then try again.'; return; }
+      location.reload();
     }
     btn.addEventListener('click', go);
-    inp.addEventListener('keydown', function(e){ if (e.key==='Enter') go(); });
+    pwIn.addEventListener('keydown', function(e){ if (e.key==='Enter') go(); });
+    setMode();
   }
-  sb.auth.getSession().then(function(r){
+  function showNotAllowed(email){
+    document.getElementById('signin').hidden = false;
+    document.getElementById('app').hidden = true;
+    ['signinEmail','signinPassword','createLink'].forEach(function(id){ document.getElementById(id).hidden = true; });
+    document.getElementById('signinIntro').textContent = 'This tracker is limited to the Root Change team on the IDB review.';
+    var msg=document.getElementById('signinMsg'); msg.className='signin-msg err';
+    msg.textContent = email+' isn’t on this review’s access list. Ask Evan to add you.';
+    var btn=document.getElementById('signinBtn'); btn.textContent='Sign out';
+    btn.addEventListener('click', function(){ sb.auth.signOut().then(function(){ location.reload(); }); });
+  }
+  async function boot(){
+    var r = await sb.auth.getSession();
     SESSION = r.data.session;
-    if (SESSION) startApp(); else showSignin();
-  });
-  sb.auth.onAuthStateChange(function(evt, session){
-    if (evt==='SIGNED_IN' && !SESSION){ SESSION=session; startApp(); }
-    else if (session) SESSION = session;
-  });
+    if (!SESSION){ showSignin(); return; }
+    var chk = await sb.rpc('idb_is_team_member');
+    if (chk.data !== true){ showNotAllowed(SESSION.user.email); return; }
+    startApp();
+  }
+  sb.auth.onAuthStateChange(function(evt, session){ if (session) SESSION = session; });
+  boot();
 })();
 </script>
 </body>
