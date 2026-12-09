@@ -374,6 +374,7 @@
   .coverage-table{ width:100%; border-collapse:collapse; font-size:12.5px; background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); }
   .coverage-table th{ text-align:left; font-size:11px; color:var(--ink-soft); font-weight:700; padding:8px 10px; border-bottom:1.5px solid var(--line); }
   .coverage-table td{ padding:8px 10px; border-bottom:1px solid var(--line); }
+  .coverage-table th.n{ text-align:right; }
   .coverage-table td.n{ font-family:'IBM Plex Mono',monospace; text-align:right; width:80px; }
   .coverage-table tr:last-child td{ border-bottom:none; }
   .small-flag{ font-size:10px; font-weight:700; color:var(--rust); background:var(--rust-tint); padding:1px 7px; border-radius:10px; margin-left:6px; white-space:nowrap; }
@@ -543,6 +544,15 @@
   var SUPABASE_KEY = 'sb_publishable_kroBXluUVUoSYYbJNugifQ_Hr5cFANt';
   // The anonymous survey is deployed as its own GitHub Pages repo (idb-espf-survey).
   var SURVEY_URL = new URL('idb-espf-rating-form.html', window.location.href).href;
+  var FG_URL = new URL('focus-group.html', window.location.href).href;
+  var FG_VERSION = 'focus-group-v1';
+  var fgCode = 'FG01';
+  // Focus group form (focus-group.html) item keys, in form order. Shared items use the interview form's keys.
+  var FG_KEYS = ['r1_1','r1_2','r1_3','r1_4','o1_5','r1_6','n1','t1_7',
+    'r2_1','r2_2','r2_3','r2_4','r2_5','r2_6','r2_7','n2','t2_8','provider_wording',
+    'r3_1_identification','r3_1_preparation','r3_1_approval','r3_1_implementation','r3_1_closure','n3','t3_2',
+    'r4_1','r4_2_risk_rating','r4_2_mitigation','r4_2_engagement','r4_2_grievance','n4','t4_3',
+    't5_1','t5_2','x5_2','t5_3'];
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   var SESSION = null;
 
@@ -579,6 +589,7 @@
   var GROUP_LABELS = {
     senior_mgmt:'Senior management (VPS)', esg_leadership:'ESG leadership', division_unit_chief:'Division or unit chief',
     country_office_leadership:'Country office leadership', risk_management:'Risk management (RMG/ESR)', oversight:'Oversight and accountability',
+    esg_specialist:'ESG specialist', team_leader_specialist:'Team leader or sector specialist', other_support:'Other support unit',
     hq:'Headquarters', country_office:'Country office or other office', prefer_not:'Prefer not to say'
   };
   function groupLabel(v){ return GROUP_LABELS[v] || v; }
@@ -646,7 +657,9 @@
   async function loadResponses(){
     var r = await sb.from('idb_survey_responses').select('*').order('submitted_at', {ascending:false});
     if (r.error) throw new Error(r.error.message);
-    STATE.responses = r.data || [];
+    var all = r.data || [];
+    STATE.responses = all.filter(function(x){ return x.survey_version !== FG_VERSION; });
+    STATE.fgRows = all.filter(function(x){ return x.survey_version === FG_VERSION; });
   }
   async function loadDataSources(){
     try{ var r = await sb.from('idb_data_sources').select('*').order('sort_order'); if (!r.error) DATA_SOURCES = r.data; } catch(e){}
@@ -1135,7 +1148,7 @@
     }
 
     html += '<div class="stat-strip">';
-    html += statBlock('Total received', rows.length, 'all forms, all time');
+    html += statBlock('Total received', rows.length, 'interview rating forms, all time');
     html += statBlock('Waiting for review', nNew, 'not yet included or excluded');
     html += statBlock('Included', included.length, 'visible to Explore the Evidence');
     html += statBlock('Excluded', excluded, 'kept, but not analyzed');
@@ -1146,10 +1159,17 @@
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview rating form</span><span class="live-tag on">Receiving</span></div>';
     html += '<div class="desc">Completed by each interviewee in the last four minutes of the interview: six 1–5 statements and four 0–10 recommendation questions (Annex C), in English and Spanish. Add <b>?lang=es</b> to the link to open it in Spanish. No names or emails are stored, and only the date of submission is kept, never the time.</div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(SURVEY_URL)+'" id="surveyLink"><button class="ghost-btn" data-copy-link>Copy link</button><a class="ghost-btn" href="'+esc(SURVEY_URL)+'" target="_blank" rel="noopener">Open form</a></div></div>';
-    ['Interview notes','Focus group notes','Document review log'].forEach(function(n){
+    html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Focus group form</span><span class="live-tag on">Receiving</span></div>';
+    html += '<div class="desc">The Annex B scoring form. Post the link in the Zoom chat at the start of the session. Participants answer “About you” once, then save one section after each discussion (five in all). Each section is saved as it goes, so early leavers still count. The link carries the session code, so use a new code for each session. Add <b>&amp;lang=es</b> for a Spanish session; participants can also switch language on the page. No names or emails are stored.</div>';
+    html += '<div class="form-link-row"><label style="font-size:12px;color:var(--ink-soft)">Session code <input id="fgCodeIn" value="'+esc(fgCode)+'" style="flex:0 0 90px;min-width:0;width:90px" maxlength="16"></label></div>';
+    html += '<div class="form-link-row"><input readonly value="'+esc(FG_URL+'?s='+fgCode)+'" id="fgLink"><button class="ghost-btn" data-copy-fg>Copy link</button><a class="ghost-btn" id="fgOpen" href="'+esc(FG_URL+'?s='+fgCode)+'" target="_blank" rel="noopener">Open form</a></div></div>';
+    html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview notes</span><span class="live-tag on">Receiving</span></div><div class="desc">Kept in the Interview notes tab. Submitted notes feed Explore the Evidence.</div></div>';
+    ['Focus group notes','Document review log'].forEach(function(n){
       html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">'+n+'</span><span class="live-tag off">Not set up</span></div><div class="desc">Not connected yet — can be added the same way once the template is agreed in Phase 2.</div></div>';
     });
     html += '</div>';
+
+    html += fgSessionsHtml();
 
     // Arrivals over time
     html += '<div class="admin-section"><h3>Arrivals, last 21 days</h3>'+arrivalsChart(rows)+'</div>';
@@ -1172,6 +1192,48 @@
     if (nNew > 1 && adminFilter==='new') html += '<div style="margin-top:10px"><button class="ghost-btn" data-include-all>Include every response with at least half the ratings answered</button></div>';
     html += '</div>';
     return html;
+  }
+
+  function fgSessions(){
+    var by = {};
+    (STATE.fgRows||[]).forEach(function(r){
+      var c = r.session_code || '—';
+      var s = by[c] = by[c] || { code:c, people:{}, sec:{1:0,2:0,3:0,4:0,5:0}, langs:{}, last:'' };
+      s.people[r.respondent_id||r.id] = true;
+      if (s.sec[r.form_section] != null) s.sec[r.form_section]++;
+      s.langs[r.language||'?'] = true;
+      if (r.submitted_at > s.last) s.last = r.submitted_at;
+    });
+    return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return a.last < b.last ? 1 : -1; });
+  }
+  function fgSessionsHtml(){
+    var ss = fgSessions();
+    var h = '<div class="admin-section"><h3>Focus group sessions</h3><div class="meta">Counts only. As the discussion guide says, results stay closed until the session’s notes are written up, and nothing is reported for fewer than '+MIN_GROUP+' participants. Download the CSV for analysis: one row per participant, with all the sections they saved.</div>';
+    if (!ss.length) return h + '<div class="alerts-empty">No focus group responses yet.</div></div>';
+    h += '<table class="coverage-table"><thead><tr><th>Session</th><th class="n">Participants</th><th class="n">S1</th><th class="n">S2</th><th class="n">S3</th><th class="n">S4</th><th class="n">S5</th><th>Language</th><th>Last received</th></tr></thead><tbody>';
+    ss.forEach(function(s){
+      var n = Object.keys(s.people).length;
+      h += '<tr><td>'+esc(s.code)+(n<MIN_GROUP?'<span class="small-flag">under '+MIN_GROUP+'</span>':'')+'</td><td class="n">'+n+'</td>'+[1,2,3,4,5].map(function(i){ return '<td class="n">'+s.sec[i]+'</td>'; }).join('')+
+        '<td>'+Object.keys(s.langs).map(function(l){ return l==='es'?'Spanish':(l==='en'?'English':l); }).join(', ')+'</td><td>'+esc(relTime(s.last))+'</td></tr>';
+    });
+    h += '</tbody></table><div style="margin-top:10px"><button class="ghost-btn" data-fg-csv>Download focus group CSV</button></div></div>';
+    return h;
+  }
+  function exportFgCsv(){
+    var people = {};
+    (STATE.fgRows||[]).slice().sort(function(a,b){ return a.submitted_at < b.submitted_at ? -1 : 1; }).forEach(function(r){
+      var k = (r.session_code||'')+'|'+(r.respondent_id||r.id);
+      var p = people[k] = people[k] || { session_code:r.session_code, participant:String(r.respondent_id||r.id).slice(0,8), date:String(r.submitted_at).slice(0,10), language:r.language, stakeholder_group:r.stakeholder_group, role_level:r.role_level, sections:[], a:{} };
+      if (p.sections.indexOf(r.form_section)<0) p.sections.push(r.form_section);
+      Object.keys(r.answers||{}).forEach(function(x){ p.a[x] = r.answers[x]; });
+    });
+    var cols = ['session_code','participant','date','language','stakeholder_group','role_level','sections'].concat(FG_KEYS);
+    var q=function(v){ v = v==null ? '' : String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+    var lines = [cols.join(',')].concat(Object.keys(people).map(function(k){
+      var p = people[k];
+      return cols.map(function(c){ return q(c==='sections' ? p.sections.sort().join(' ') : (c in p && c!=='a' ? p[c] : p.a[c])); }).join(',');
+    }));
+    download('idb-espf-focus-groups-'+todayISO()+'.csv', lines.join('\n'), 'text/csv');
   }
 
   function arrivalsChart(rows){
@@ -1247,6 +1309,21 @@
     });
     var mark = document.querySelector('[data-mark-seen]');
     if (mark) mark.addEventListener('click', function(){ markAdminSeen(); renderAll(); });
+    var fgIn = document.getElementById('fgCodeIn');
+    if (fgIn) fgIn.addEventListener('input', function(){
+      var c = fgIn.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+      fgCode = c || 'FG01';
+      var url = FG_URL+'?s='+fgCode;
+      document.getElementById('fgLink').value = url; document.getElementById('fgOpen').href = url;
+    });
+    var copyFg = document.querySelector('[data-copy-fg]');
+    if (copyFg) copyFg.addEventListener('click', function(){
+      var inp=document.getElementById('fgLink'); inp.select();
+      try{ navigator.clipboard.writeText(inp.value); } catch(e){ document.execCommand('copy'); }
+      copyFg.textContent='Copied'; setTimeout(function(){ copyFg.textContent='Copy link'; }, 1500);
+    });
+    var fgCsv = document.querySelector('[data-fg-csv]');
+    if (fgCsv) fgCsv.addEventListener('click', exportFgCsv);
     var copy = document.querySelector('[data-copy-link]');
     if (copy) copy.addEventListener('click', function(){
       var inp=document.getElementById('surveyLink'); inp.select();

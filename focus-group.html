@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ESPF Review · Focus Group Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --crimson:#8B1A1A; --crimson-dark:#6B1010; --gold:#F2C12E;
+    --paper:#FAF7F2; --card:#FFFFFF; --ink:#1A0A0A; --ink-soft:#6B4040;
+    --line:#E4D8C8; --sel:#8B1A1A; --sel-ink:#FFFFFF; --na:#EFE8DD;
+    --ok:#2E6B52; --ok-tint:#E3F1EA; --warn:#B9791F; --warn-tint:#FBF0DB;
+    --radius:6px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#17110F; --card:#221A17; --ink:#F3ECE6; --ink-soft:#C9B3A8;
+      --line:#3E302A; --sel:#C0392B; --na:#33281F; --ok:#7BC4A2; --ok-tint:#1F3329; --warn-tint:#3A2E17;
+    }
+    h2{color:#E8A49C !important}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Open Sans',system-ui,sans-serif}
+  header{background:var(--crimson);color:#fff;padding:16px 16px 0}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header .wrap{padding:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  header h1{font:700 1.2rem/1.3 Montserrat,sans-serif;margin:0}
+  header .sub{opacity:.88;font-size:.88rem;margin-top:2px}
+  .lang{display:flex;gap:4px;flex-shrink:0}
+  .lang button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:4px;padding:4px 10px;font:600 .8rem 'Open Sans';cursor:pointer}
+  .lang button[aria-pressed="true"]{background:#fff;color:var(--crimson)}
+  .steps{display:flex;gap:4px;margin-top:14px;overflow-x:auto;padding-bottom:0}
+  .steps button{flex:1 0 auto;min-width:44px;background:rgba(255,255,255,.12);border:0;border-radius:5px 5px 0 0;color:#fff;padding:8px 10px;font:600 .82rem 'Open Sans';cursor:pointer;white-space:nowrap}
+  .steps button[aria-current="step"]{background:var(--paper);color:var(--crimson)}
+  .steps button.saved{opacity:.75}
+  .steps button[disabled]{cursor:default}
+  main.wrap{padding:20px 16px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .card p{margin:0 0 8px}
+  .card p:last-child{margin-bottom:0}
+  h2{font:700 1.05rem/1.3 Montserrat,sans-serif;margin:0 0 6px;color:var(--crimson)}
+  .note{font-size:.86rem;color:var(--ink-soft);margin:0 0 12px}
+  fieldset{border:0;margin:0;padding:14px 0;border-top:1px solid var(--line);min-width:0}
+  fieldset:first-of-type{border-top:0;padding-top:6px}
+  legend{padding:0;font-weight:600;margin-bottom:10px;line-height:1.45;float:left;width:100%}
+  legend + *{clear:both}
+  legend .num{color:var(--ink-soft);font-weight:600;margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opts label{position:relative}
+  .opts input{position:absolute;opacity:0;width:1px;height:1px}
+  .opts span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);cursor:pointer;font-size:.92rem;user-select:none}
+  .opts input:focus-visible + span{outline:3px solid var(--gold);outline-offset:1px}
+  .opts input:checked + span{background:var(--sel);border-color:var(--sel);color:var(--sel-ink);font-weight:700}
+  .opts .na span{background:var(--na)}
+  .opts .na input:checked + span{background:var(--ink-soft);border-color:var(--ink-soft);color:var(--card)}
+  .anchors{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-soft);margin-top:6px;max-width:560px}
+  .five .anchors{max-width:236px}
+  .choice .opts{flex-direction:column;align-items:stretch}
+  .choice .opts label{display:block}
+  .choice .opts span{display:flex;width:100%;justify-content:flex-start;text-align:left;padding:8px 12px}
+  .sub-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:6px 12px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+  .sub-row:first-of-type{border-top:0}
+  .sub-row .lbl{font-size:.92rem}
+  .sub-row .opts span{min-width:38px;min-height:38px}
+  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:10px 12px}
+  textarea{min-height:96px;resize:vertical}
+  textarea:focus,input[type=text]:focus{outline:3px solid var(--gold);outline-offset:0;border-color:transparent}
+  .actions{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  button.primary{background:var(--crimson);color:#fff;border:0;border-radius:5px;padding:12px 26px;font:700 1rem 'Open Sans';cursor:pointer}
+  button.primary[disabled]{opacity:.6;cursor:default}
+  .msg{font-size:.92rem;padding:10px 12px;border-radius:5px;display:none}
+  .msg.warn{display:block;background:var(--warn-tint);border:1px solid var(--warn)}
+  .msg.err{display:block;background:var(--warn-tint);border:1px solid var(--crimson)}
+  .saved-card{text-align:center;padding:30px 18px}
+  .saved-card .tick{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--ok-tint);color:var(--ok);align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;margin-bottom:8px}
+  .saved-card .actions{align-items:center;margin-top:14px}
+  .privacy{font-size:.8rem;color:var(--ink-soft)}
+  .provider{background:var(--warn-tint);border-left:3px solid var(--warn);padding:8px 10px;font-size:.86rem;margin:0 0 10px;border-radius:0 4px 4px 0}
+  [hidden]{display:none !important}
+  @media (max-width:520px){
+    .opts span{min-width:36px;min-height:38px;padding:5px 8px}
+    .ten .opts{gap:4px}
+    .ten .opts span{min-width:0;width:calc((100vw - 32px - 36px - 40px - 14px) / 11);padding:5px 0}
+    .ten .opts .na span{width:auto;padding:5px 10px}
+    .sub-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="hTitle"></h1>
+        <div class="sub" id="hSub"></div>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+    <nav class="steps" id="steps" aria-label="Sections"></nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = 'https://bgnraddjhuoumvyjwgzj.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_kroBXluUVUoSYYbJNugifQ_Hr5cFANt';
+  var SURVEY_VERSION = 'focus-group-v1';
+  var SECTIONS = ['1','2','3','4','5'];
+
+  // Item types: r = 1–5 statement, n = 0–10 net score, c = single choice, g = grid of 1–5 rows, t = open text
+  // Keys match the interview rating form where the item is the same (r1_2, r1_3, r1_6, r2_4, r2_7, r4_1, n1–n4).
+  var T = {
+    en: {
+      title: 'ESPF Perception Review',
+      sub: 'Focus group form',
+      session: 'Session',
+      stepAbout: 'Start', stepN: function(n){ return 'Section ' + n; }, stepShort: function(n){ return n; },
+      intro1: 'Thank you for joining. After each discussion we\'ll pause so you can answer a few quick questions here. Each pause takes 2 to 4 minutes, and there are five short sections. Keep this page open. The facilitator will tell you when to open each section.',
+      intro2: 'The form is anonymous. We don\'t ask for your name or email, and your answers can\'t be linked to what you say in the discussion. You can skip any question. Each section is saved when you press Save, so nothing is lost if you have to leave early.',
+      codeQ: 'Session code', codeHint: 'The facilitator will share it in the chat.', codeBad: 'Please enter the session code from the chat (letters and numbers only).',
+      aboutTitle: 'About you',
+      aboutNote: 'Asked once. Both questions are optional. We don\'t ask about region, sector or length of service, because in a small group those details could identify people.',
+      roleQ: 'Which best describes your role?',
+      locQ: 'Where are you based?',
+      roles: [
+        ['senior_mgmt','Senior leadership'],
+        ['esg_specialist','ESG specialist'],
+        ['risk_management','RMG/ESR'],
+        ['division_unit_chief','Division chief or manager'],
+        ['team_leader_specialist','Team leader or sector specialist'],
+        ['oversight','Oversight and accountability'],
+        ['other_support','Other support unit']
+      ],
+      locs: [['hq','Headquarters'],['country_office','Country office']],
+      ready: 'I\'m ready',
+      waitTitle: 'You\'re all set',
+      waitFirst: 'Section 1 opens after the first discussion. Keep this page open and wait for the facilitator.',
+      open: function(n){ return 'Open Section ' + n; },
+      five: '1 Not at all · 2 To a small extent · 3 Somewhat · 4 To a large extent · 5 To a great extent',
+      fiveLead: 'Based on your own experience, to what extent do you agree with each statement?',
+      tenNote: '0 to 10: 0 not at all likely · 5 somewhat likely · 10 extremely likely.',
+      na: 'Don\'t know / N/A',
+      lo5: 'Not at all', hi5: 'To a great extent',
+      lo10: '0 Not at all likely', mid10: '5 Somewhat', hi10: '10 Extremely likely',
+      openNote: 'Optional. Write anything you may not have said aloud.',
+      save: function(n){ return 'Save Section ' + n; },
+      saveAnyway: 'Save anyway',
+      sending: 'Saving…',
+      missing: function(n){ return n + (n===1 ? ' rating is' : ' ratings are') + ' unanswered. Save anyway, or go back and answer them. Choose "Don\'t know / N/A" where a question doesn\'t apply.'; },
+      error: 'Something went wrong and this section was not saved. Please check your connection and press Save again.',
+      savedTitle: function(n){ return 'Section ' + n + ' saved'; },
+      savedNext: function(n){ return 'Section ' + n + ' opens after the next discussion. Wait for the facilitator, then continue.'; },
+      savedSkip: 'If you joined late or missed a section, you can open any section from the tabs above.',
+      doneTitle: 'Thank you',
+      doneText: 'All five sections are saved. You can close this page.',
+      doneSome: function(list){ return 'Saved: Section ' + list + '. You can still open the others from the tabs above.'; },
+      privacy: 'Root Change · Independent review commissioned by IDB. Only the Root Change review team reads responses, and results are reported only for groups of five or more.',
+      providerNote: 'You chose ESG specialist, so the first three statements ask how operational teams experience ESG guidance.',
+      sec: {
+        '1': { title: 'Working with the requirements', items: [
+          ['r','r1_1','The ESPF\'s standards are relevant to the operations I work on.'],
+          ['r','r1_2','ESPF requirements are applied in proportion to the level of environmental and social risk of the operation.'],
+          ['r','r1_3','ESPF requirements are effective in identifying and managing environmental and social risks and impacts.'],
+          ['r','r1_4','ESPF requirements improve the quality of the operations I work on.'],
+          ['c','o1_5','Roughly what share of your preparation effort on a typical operation goes to E&S work?', [['lt10','Under 10%'],['10_25','10–25%'],['25_50','25–50%'],['gt50','Over 50%'],['dk','Don\'t know']]],
+          ['r','r1_6','The effort or resources the Bank puts into environmental and social work are well spent, given the risks involved.'],
+          ['n','n1','How likely are you to recommend the ESPF to another development bank as a model for managing environmental and social risk?'],
+          ['t','t1_7','Where do the ESPF requirements add the most value in your work, and where the least?']
+        ]},
+        '2': { title: 'Getting and giving support', items: [
+          ['r','r2_1','ESG guidance is useful for the decisions I need to make.','Operational teams find ESG guidance useful for the decisions they need to make.'],
+          ['r','r2_2','ESG guidance is available in time for the decisions it is needed for.','Operational teams get ESG guidance in time for the decisions it is needed for.'],
+          ['r','r2_3','I can get ESG input when I need it.','Operational teams can get ESG input when they need it.'],
+          ['r','r2_4','Roles and responsibilities for E&S work are clear at each phase of the project cycle.'],
+          ['r','r2_5','I am aware of recent changes to ESPF-related procedures.'],
+          ['r','r2_6','The ESPF training I have received is useful in my work.'],
+          ['r','r2_7','Overall, ESG support for ESPF implementation is effective.'],
+          ['n','n2','How likely are you to recommend to a colleague that they seek ESG\'s advice beyond the required steps, for example informally before a formal review?'],
+          ['t','t2_8','What one change would make E&S support more useful to you?','What one change would make E&S support easier to give well?']
+        ]},
+        '3': { title: 'Where things stall or flow', items: [
+          ['g','r3_1','How much do E&S steps slow operations at each phase?', [['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation','Implementation and supervision'],['closure','Closure']]],
+          ['n','n3','How likely are you to recommend the way your team applies the ESPF day to day (its timing, tools and hand-offs) to another team?'],
+          ['t','t3_2','Where does E&S work most often get stuck, and what is usually behind it: the requirement, the support, or the conditions?']
+        ]},
+        '4': { title: 'Making it routine', items: [
+          ['r','r4_1','On my team, E&S considerations are part of normal project work, rather than a separate compliance step.'],
+          ['g','r4_2','How well do you understand each of these concepts?', [['risk_rating','Risk rating'],['mitigation','Mitigation hierarchy'],['engagement','Stakeholder engagement'],['grievance','Grievance mechanisms']]],
+          ['n','n4','How likely are you to recommend ESPF training and guidance to a new colleague joining your team?'],
+          ['t','t4_3','What would make E&S a routine part of the work on your team?']
+        ]},
+        '5': { title: 'Keep one, change one', items: [
+          ['t','t5_1','One thing about how the ESPF works today that you would keep.'],
+          ['t','t5_2','One thing you would change first.'],
+          ['c','x5_2','Is that change mostly about…', [['framework','The framework itself'],['support','The support around it'],['conditions','How operations are set up (staffing, budget, timing, borrower capacity)'],['unsure','Not sure']]],
+          ['t','t5_3','Anything else you would like the review team to know.']
+        ]}
+      }
+    },
+    es: {
+      title: 'Revisión de percepciones del MPAS',
+      sub: 'Formulario del grupo focal',
+      session: 'Sesión',
+      stepAbout: 'Inicio', stepN: function(n){ return 'Sección ' + n; }, stepShort: function(n){ return n; },
+      intro1: 'Gracias por participar. Después de cada conversación haremos una pausa para que respondas aquí unas preguntas breves. Cada pausa toma de 2 a 4 minutos, y son cinco secciones cortas. Mantén esta página abierta. La persona facilitadora te indicará cuándo abrir cada sección.',
+      intro2: 'El formulario es anónimo. No pedimos tu nombre ni tu correo electrónico, y tus respuestas no se pueden vincular con lo que digas en la conversación. Puedes omitir cualquier pregunta. Cada sección se guarda al pulsar Guardar, así que no se pierde nada si tienes que salir antes.',
+      codeQ: 'Código de sesión', codeHint: 'La persona facilitadora lo compartirá en el chat.', codeBad: 'Escribe el código de sesión que aparece en el chat (solo letras y números).',
+      aboutTitle: 'Sobre ti',
+      aboutNote: 'Se pregunta una sola vez. Ambas preguntas son opcionales. No preguntamos por región, sector ni antigüedad, porque en un grupo pequeño esos datos podrían identificar a las personas.',
+      roleQ: '¿Cuál describe mejor tu función?',
+      locQ: '¿Dónde trabajas?',
+      roles: [
+        ['senior_mgmt','Alta dirección'],
+        ['esg_specialist','Especialista de ESG'],
+        ['risk_management','RMG/ESR'],
+        ['division_unit_chief','Jefatura de división o gerencia'],
+        ['team_leader_specialist','Jefe/a de equipo o especialista sectorial'],
+        ['oversight','Supervisión y rendición de cuentas'],
+        ['other_support','Otra unidad de apoyo']
+      ],
+      locs: [['hq','Sede'],['country_office','Representación en un país']],
+      ready: 'Estoy listo/a',
+      waitTitle: 'Todo listo',
+      waitFirst: 'La sección 1 se abre después de la primera conversación. Mantén esta página abierta y espera la indicación de la persona facilitadora.',
+      open: function(n){ return 'Abrir la sección ' + n; },
+      five: '1 Nada · 2 En pequeña medida · 3 En cierta medida · 4 En gran medida · 5 En muy gran medida',
+      fiveLead: 'Según tu propia experiencia, ¿en qué medida estás de acuerdo con cada afirmación?',
+      tenNote: 'De 0 a 10: 0 nada probable · 5 algo probable · 10 muy probable.',
+      na: 'No sé / no aplica',
+      lo5: 'Nada', hi5: 'En muy gran medida',
+      lo10: '0 Nada probable', mid10: '5 Algo probable', hi10: '10 Muy probable',
+      openNote: 'Opcional. Escribe lo que quizá no dijiste en voz alta.',
+      save: function(n){ return 'Guardar la sección ' + n; },
+      saveAnyway: 'Guardar de todos modos',
+      sending: 'Guardando…',
+      missing: function(n){ return (n===1 ? 'Hay 1 valoración sin responder.' : 'Hay ' + n + ' valoraciones sin responder.') + ' Puedes guardar de todos modos o volver a responderlas. Elige "No sé / no aplica" si una pregunta no corresponde.'; },
+      error: 'Algo salió mal y esta sección no se guardó. Revisa tu conexión y vuelve a pulsar Guardar.',
+      savedTitle: function(n){ return 'Sección ' + n + ' guardada'; },
+      savedNext: function(n){ return 'La sección ' + n + ' se abre después de la próxima conversación. Espera la indicación de la persona facilitadora y continúa.'; },
+      savedSkip: 'Si llegaste tarde o te saltaste una sección, puedes abrir cualquier sección desde las pestañas de arriba.',
+      doneTitle: 'Gracias',
+      doneText: 'Las cinco secciones están guardadas. Puedes cerrar esta página.',
+      doneSome: function(list){ return 'Guardadas: sección ' + list + '. Todavía puedes abrir las demás desde las pestañas de arriba.'; },
+      privacy: 'Root Change · Revisión independiente encargada por el BID. Solo el equipo de Root Change lee las respuestas, y los resultados se informan solo para grupos de cinco o más personas.',
+      providerNote: 'Elegiste especialista de ESG, así que las tres primeras afirmaciones preguntan cómo perciben los equipos operativos la orientación de ESG.',
+      sec: {
+        '1': { title: 'Trabajar con los requisitos', items: [
+          ['r','r1_1','Las normas del MPAS son pertinentes para las operaciones en las que trabajo.'],
+          ['r','r1_2','Los requisitos del MPAS se aplican en proporción al nivel de riesgo ambiental y social de la operación.'],
+          ['r','r1_3','Los requisitos del MPAS son eficaces para identificar y gestionar los riesgos e impactos ambientales y sociales.'],
+          ['r','r1_4','Los requisitos del MPAS mejoran la calidad de las operaciones en las que trabajo.'],
+          ['c','o1_5','Aproximadamente, ¿qué proporción de tu esfuerzo de preparación en una operación típica se dedica al trabajo ambiental y social?', [['lt10','Menos del 10%'],['10_25','10–25%'],['25_50','25–50%'],['gt50','Más del 50%'],['dk','No sé']]],
+          ['r','r1_6','El esfuerzo o los recursos que el Banco dedica al trabajo ambiental y social están bien invertidos, dados los riesgos involucrados.'],
+          ['n','n1','¿Qué tan probable es que recomiendes el MPAS a otro banco de desarrollo como modelo para gestionar el riesgo ambiental y social?'],
+          ['t','t1_7','¿Dónde aportan más valor los requisitos del MPAS en tu trabajo, y dónde menos?']
+        ]},
+        '2': { title: 'Obtener y dar apoyo', items: [
+          ['r','r2_1','La orientación de ESG es útil para las decisiones que necesito tomar.','Los equipos operativos encuentran útil la orientación de ESG para las decisiones que necesitan tomar.'],
+          ['r','r2_2','La orientación de ESG está disponible a tiempo para las decisiones que la requieren.','Los equipos operativos reciben la orientación de ESG a tiempo para las decisiones que la requieren.'],
+          ['r','r2_3','Puedo obtener aportes de ESG cuando los necesito.','Los equipos operativos pueden obtener aportes de ESG cuando los necesitan.'],
+          ['r','r2_4','Las funciones y responsabilidades para el trabajo ambiental y social están claras en cada fase del ciclo del proyecto.'],
+          ['r','r2_5','Estoy al tanto de los cambios recientes en los procedimientos relacionados con el MPAS.'],
+          ['r','r2_6','La capacitación sobre el MPAS que he recibido es útil en mi trabajo.'],
+          ['r','r2_7','En general, el apoyo de ESG para la implementación del MPAS es eficaz.'],
+          ['n','n2','¿Qué tan probable es que recomiendes a un colega buscar el asesoramiento de ESG más allá de los pasos requeridos, por ejemplo, de manera informal antes de una revisión formal?'],
+          ['t','t2_8','¿Qué cambio haría que el apoyo ambiental y social te resultara más útil?','¿Qué cambio facilitaría dar un buen apoyo ambiental y social?']
+        ]},
+        '3': { title: 'Dónde se traba o fluye el trabajo', items: [
+          ['g','r3_1','¿Cuánto retrasan las operaciones los pasos ambientales y sociales en cada fase?', [['identification','Identificación'],['preparation','Preparación'],['approval','Aprobación'],['implementation','Ejecución y supervisión'],['closure','Cierre']]],
+          ['n','n3','¿Qué tan probable es que recomiendes a otro equipo la forma en que tu equipo aplica el MPAS en el día a día (sus tiempos, herramientas y traspasos)?'],
+          ['t','t3_2','¿Dónde se traba con más frecuencia el trabajo ambiental y social, y qué suele estar detrás: el requisito, el apoyo o las condiciones?']
+        ]},
+        '4': { title: 'Hacerlo parte de la rutina', items: [
+          ['r','r4_1','En mi equipo, las consideraciones ambientales y sociales forman parte del trabajo normal del proyecto, y no son un paso de cumplimiento aparte.'],
+          ['g','r4_2','¿Qué tan bien entiendes cada uno de estos conceptos?', [['risk_rating','La clasificación de riesgo'],['mitigation','La jerarquía de mitigación'],['engagement','La participación de las partes interesadas'],['grievance','Los mecanismos de reclamación']]],
+          ['n','n4','¿Qué tan probable es que recomiendes la capacitación y la orientación sobre el MPAS a un nuevo colega que se incorpore a tu equipo?'],
+          ['t','t4_3','¿Qué haría que lo ambiental y social fuera una parte habitual del trabajo en tu equipo?']
+        ]},
+        '5': { title: 'Mantener una cosa, cambiar otra', items: [
+          ['t','t5_1','Una cosa del funcionamiento actual del MPAS que mantendrías.'],
+          ['t','t5_2','Una cosa que cambiarías primero.'],
+          ['c','x5_2','Ese cambio tiene que ver sobre todo con…', [['framework','El marco en sí'],['support','El apoyo que lo acompaña'],['conditions','Cómo se organizan las operaciones (personal, presupuesto, plazos, capacidad del prestatario)'],['unsure','No estoy seguro/a']]],
+          ['t','t5_3','Cualquier otra cosa que quieras que sepa el equipo de revisión.']
+        ]}
+      }
+    }
+  };
+
+  // ---------- State ----------
+  var qs = new URLSearchParams(location.search);
+  var lang = (qs.get('lang')||'').toLowerCase()==='es' ? 'es' : 'en';
+  var codeFromUrl = cleanCode(qs.get('s') || qs.get('session') || '');
+  var S = null;            // persisted per session: {rid, role, based, saved:[], drafts:{}, started}
+  var view = 'start';      // 'start' | 'wait' | '1'..'5' | 'saved' | 'done'
+  var lastSaved = null;
+  var confirmMissing = false;
+  var busy = false;
+  var mem = {};
+
+  function cleanCode(c){ c = String(c||'').trim().toUpperCase(); return /^[A-Z0-9-]{2,16}$/.test(c) ? c : ''; }
+  function storeGet(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return mem[k] || null; } }
+  function storeSet(k, v){ mem[k] = v; try{ localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function uuid(){
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16); (window.crypto||{getRandomValues:function(a){ for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256); return a; }}).getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+    return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  }
+  var code = codeFromUrl;
+  function key(){ return 'idb-fg-' + code; }
+  function persist(){ if (code && S) storeSet(key(), S); }
+  function loadSession(){
+    S = storeGet(key()) || { rid: uuid(), role: null, based: null, saved: [], drafts: {}, started: false };
+    S.saved = S.saved || []; S.drafts = S.drafts || {};
+    if (S.saved.length === SECTIONS.length) view = 'done';
+    else if (S.started) view = nextOpen() ? 'wait' : 'done';
+    else view = 'start';
+  }
+  function nextOpen(){ for (var i=0;i<SECTIONS.length;i++){ if (S.saved.indexOf(SECTIONS[i])<0) return SECTIONS[i]; } return null; }
+  function isProvider(){ return S && S.role === 'esg_specialist'; }
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  // ---------- Rendering ----------
+  function radios(name, opts, cur){
+    return '<div class="opts">' + opts.map(function(o){
+      var checked = cur !== undefined && String(cur) === String(o[0]) ? ' checked' : '';
+      return '<label class="' + (o[2]||'') + '"><input type="radio" name="' + esc(name) + '" value="' + esc(o[0]) + '"' + checked + '><span>' + esc(o[1]) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function fiveOpts(t){ return [1,2,3,4,5].map(function(n){ return [n, String(n)]; }).concat([['na', t.na, 'na']]); }
+  function tenOpts(t){ return [0,1,2,3,4,5,6,7,8,9,10].map(function(n){ return [n, String(n)]; }).concat([['na', t.na, 'na']]); }
+
+  function renderHeader(){
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title + ' · ' + t.sub;
+    document.getElementById('hTitle').textContent = t.title;
+    document.getElementById('hSub').textContent = t.sub + (code ? ' · ' + t.session + ' ' + code : '');
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang')===lang ? 'true' : 'false'); });
+    var nav = document.getElementById('steps');
+    if (!S || !S.started){ nav.innerHTML = ''; return; }
+    var cur = /^[1-5]$/.test(view) ? view : null;
+    nav.innerHTML = SECTIONS.map(function(n){
+      var saved = S.saved.indexOf(n) >= 0;
+      return '<button type="button" data-goto="' + n + '"' + (cur===n ? ' aria-current="step"' : '') + (saved ? ' class="saved" disabled' : '') +
+        ' aria-label="' + esc(t.stepN(n)) + (saved ? ' ✓' : '') + '">' + esc(window.innerWidth < 420 ? t.stepShort(n) : t.stepN(n)) + (saved ? ' ✓' : '') + '</button>';
+    }).join('');
+  }
+
+  function render(){
+    renderHeader();
+    var t = T[lang], m = document.getElementById('main'), h = '';
+    if (view === 'start'){
+      h += '<div class="card"><p>' + esc(t.intro1) + '</p><p>' + esc(t.intro2) + '</p></div>';
+      h += '<div class="card choice">';
+      if (!codeFromUrl){
+        h += '<fieldset><legend>' + esc(t.codeQ) + '</legend><input type="text" id="codeIn" autocomplete="off" autocapitalize="characters" value="' + esc(code) + '" placeholder="FG01"><p class="note" style="margin-top:6px">' + esc(t.codeHint) + '</p></fieldset>';
+      }
+      h += '<h2>' + esc(t.aboutTitle) + '</h2><p class="note">' + esc(t.aboutNote) + '</p>';
+      h += '<fieldset><legend>' + esc(t.roleQ) + '</legend>' + radios('role', t.roles, S && S.role) + '</fieldset>';
+      h += '<fieldset><legend>' + esc(t.locQ) + '</legend>' + radios('based', t.locs, S && S.based) + '</fieldset>';
+      h += '</div>';
+      h += '<div class="card actions"><div id="msg" class="msg" role="alert"></div><button type="button" class="primary" id="readyBtn">' + esc(t.ready) + '</button><div class="privacy">' + esc(t.privacy) + '</div></div>';
+    } else if (view === 'wait'){
+      var nx = nextOpen();
+      h += '<div class="card saved-card"><h2>' + esc(t.waitTitle) + '</h2><p>' + esc(nx==='1' ? t.waitFirst : t.savedNext(nx)) + '</p>';
+      h += '<div class="actions"><button type="button" class="primary" data-goto="' + nx + '">' + esc(t.open(nx)) + '</button></div></div>';
+      h += '<p class="privacy">' + esc(t.privacy) + '</p>';
+    } else if (view === 'saved'){
+      var nx2 = nextOpen();
+      h += '<div class="card saved-card"><div class="tick" aria-hidden="true">✓</div><h2>' + esc(t.savedTitle(lastSaved)) + '</h2>';
+      h += '<p>' + esc(t.savedNext(nx2)) + '</p>';
+      h += '<div class="actions"><button type="button" class="primary" data-goto="' + nx2 + '">' + esc(t.open(nx2)) + '</button></div>';
+      h += '<p class="note" style="margin-top:14px">' + esc(t.savedSkip) + '</p></div>';
+    } else if (view === 'done'){
+      h += '<div class="card saved-card"><div class="tick" aria-hidden="true">✓</div><h2>' + esc(t.doneTitle) + '</h2>';
+      h += '<p>' + esc(S.saved.length === SECTIONS.length ? t.doneText : t.doneSome(S.saved.slice().sort().join(', '))) + '</p></div>';
+      h += '<p class="privacy">' + esc(t.privacy) + '</p>';
+    } else {
+      h += renderSection(view);
+    }
+    m.innerHTML = h;
+    wire();
+  }
+
+  function renderSection(n){
+    var t = T[lang], sec = t.sec[n], d = S.drafts[n] || {}, h = '', num = 0;
+    var hasFive = sec.items.some(function(it){ return it[0]==='r' || it[0]==='g'; });
+    h += '<form id="secForm" novalidate><div class="card">';
+    h += '<h2>' + esc(t.stepN(n)) + ' · ' + esc(sec.title) + '</h2>';
+    if (hasFive) h += '<p class="note">' + esc(t.five) + '</p>';
+    if (n === '2' && isProvider()) h += '<p class="provider">' + esc(t.providerNote) + '</p>';
+    sec.items.forEach(function(it){
+      var type = it[0], k = it[1];
+      var label = (type === 'r' || type === 't') && it[3] && isProvider() ? it[3] : it[2];
+      num++;
+      var lg = '<legend><span class="num">' + n + '.' + num + '</span>' + esc(label) + '</legend>';
+      if (type === 'r'){
+        h += '<fieldset class="five">' + lg + radios(k, fiveOpts(t), d[k]) + '<div class="anchors"><span>1 ' + esc(t.lo5) + '</span><span>5 ' + esc(t.hi5) + '</span></div></fieldset>';
+      } else if (type === 'n'){
+        h += '<fieldset class="ten">' + lg + '<p class="note">' + esc(t.tenNote) + '</p>' + radios(k, tenOpts(t), d[k]) + '<div class="anchors"><span>' + esc(t.lo10) + '</span><span>' + esc(t.mid10) + '</span><span>' + esc(t.hi10) + '</span></div></fieldset>';
+      } else if (type === 'c'){
+        h += '<fieldset class="choice">' + lg + radios(k, it[3], d[k]) + '</fieldset>';
+      } else if (type === 'g'){
+        h += '<fieldset class="five">' + lg + it[3].map(function(row){
+          var rk = k + '_' + row[0];
+          return '<div class="sub-row"><div class="lbl" id="lb_' + rk + '">' + esc(row[1]) + '</div><div role="radiogroup" aria-labelledby="lb_' + rk + '">' + radios(rk, fiveOpts(t), d[rk]) + '</div></div>';
+        }).join('') + '<div class="anchors"><span>1 ' + esc(t.lo5) + '</span><span>5 ' + esc(t.hi5) + '</span></div></fieldset>';
+      } else if (type === 't'){
+        h += '<fieldset>' + lg + '<textarea name="' + k + '" maxlength="3000" aria-describedby="on_' + k + '">' + esc(d[k]||'') + '</textarea><p class="note" id="on_' + k + '" style="margin:6px 0 0">' + esc(t.openNote) + '</p></fieldset>';
+      }
+    });
+    h += '</div><div class="card actions"><div id="msg" class="msg" role="alert"></div>';
+    h += '<button type="submit" class="primary" id="saveBtn">' + esc(confirmMissing ? t.saveAnyway : t.save(n)) + '</button>';
+    h += '<div class="privacy">' + esc(t.privacy) + '</div></div></form>';
+    return h;
+  }
+
+  function ratingKeys(n){
+    var keys = [];
+    T.en.sec[n].items.forEach(function(it){
+      if (it[0]==='r' || it[0]==='n') keys.push(it[1]);
+      if (it[0]==='g') it[3].forEach(function(row){ keys.push(it[1] + '_' + row[0]); });
+    });
+    return keys;
+  }
+
+  function showMsg(cls, text){ var el = document.getElementById('msg'); if (el){ el.className = 'msg ' + cls; el.textContent = text; } }
+  function hideMsg(){ var el = document.getElementById('msg'); if (el){ el.className = 'msg'; el.textContent = ''; } }
+
+  function go(n){
+    if (!n) return;
+    view = n; confirmMissing = false; render(); window.scrollTo(0, 0);
+  }
+
+  function wire(){
+    document.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click', function(){ go(b.getAttribute('data-goto')); }); });
+    var ready = document.getElementById('readyBtn');
+    if (ready) ready.addEventListener('click', onReady);
+    var start = document.querySelector('#main .choice');
+    if (start && view === 'start'){
+      start.addEventListener('change', function(e){
+        if (e.target.type !== 'radio') return;
+        if (!S) return;
+        S[e.target.name] = e.target.value; persist();
+      });
+    }
+    var f = document.getElementById('secForm');
+    if (f){
+      f.addEventListener('change', onDraft);
+      f.addEventListener('input', onDraft);
+      f.addEventListener('submit', onSave);
+    }
+  }
+
+  function onReady(){
+    var t = T[lang];
+    if (!codeFromUrl){
+      var c = cleanCode(document.getElementById('codeIn').value);
+      if (!c){ showMsg('err', t.codeBad); return; }
+      if (c !== code){
+        var role = S && S.role, based = S && S.based;
+        code = c; loadSession();
+        if (role && !S.role) S.role = role; if (based && !S.based) S.based = based;
+      }
+    }
+    document.querySelectorAll('#main input[type=radio]:checked').forEach(function(r){ S[r.name] = r.value; });
+    S.started = true; persist();
+    view = nextOpen() ? 'wait' : 'done';
+    render(); window.scrollTo(0, 0);
+  }
+
+  function onDraft(e){
+    var el = e.target, n = view;
+    if (!/^[1-5]$/.test(n) || !el.name) return;
+    var d = S.drafts[n] = S.drafts[n] || {};
+    if (el.type === 'radio'){
+      d[el.name] = (el.value === 'na' || isNaN(Number(el.value))) ? el.value : Number(el.value);
+      if (confirmMissing){ confirmMissing = false; document.getElementById('saveBtn').textContent = T[lang].save(n); hideMsg(); }
+    } else if (el.tagName === 'TEXTAREA'){
+      d[el.name] = el.value;
+    }
+    persist();
+  }
+
+  async function onSave(e){
+    e.preventDefault();
+    if (busy) return;
+    var t = T[lang], n = view, d = S.drafts[n] || {};
+    var missing = ratingKeys(n).filter(function(k){ return !(k in d); }).length;
+    if (missing && !confirmMissing){
+      confirmMissing = true; showMsg('warn', t.missing(missing));
+      document.getElementById('saveBtn').textContent = t.saveAnyway; return;
+    }
+    var answers = {};
+    Object.keys(d).forEach(function(k){
+      var v = d[k];
+      if (typeof v === 'string' && k.charAt(0) === 't'){ v = v.trim(); if (!v) return; }
+      answers[k] = v;
+    });
+    if (n === '2') answers.provider_wording = isProvider();
+    var btn = document.getElementById('saveBtn');
+    busy = true; btn.disabled = true; btn.textContent = t.sending; hideMsg();
+    try{
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+      var res = await sb.from('idb_survey_responses').insert({
+        survey_version: SURVEY_VERSION,
+        session_code: code,
+        respondent_id: S.rid,
+        form_section: n,
+        language: lang,
+        stakeholder_group: S.role || null,
+        role_level: S.based || null,
+        answers: answers
+      });
+      if (res.error) throw res.error;
+      if (S.saved.indexOf(n) < 0) S.saved.push(n);
+      delete S.drafts[n]; persist();
+      lastSaved = n; confirmMissing = false; busy = false;
+      view = nextOpen() ? 'saved' : 'done';
+      render(); window.scrollTo(0, 0);
+    } catch(err){
+      busy = false; btn.disabled = false; confirmMissing = false; btn.textContent = t.save(n);
+      showMsg('err', t.error);
+    }
+  }
+
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){ lang = b.getAttribute('data-lang'); confirmMissing = false; render(); });
+  });
+  window.addEventListener('resize', function(){ if (S && S.started) renderHeader(); wireNav(); });
+  function wireNav(){ document.querySelectorAll('#steps [data-goto]').forEach(function(b){ b.onclick = function(){ go(b.getAttribute('data-goto')); }; }); }
+
+  if (code) loadSession();
+  else S = { rid: uuid(), role: null, based: null, saved: [], drafts: {}, started: false };
+  render();
+})();
+</script>
+</body>
+</html>
