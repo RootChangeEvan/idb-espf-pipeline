@@ -548,10 +548,10 @@
   var FG_VERSION = 'focus-group-v1';
   var fgCode = 'FG01';
   // Focus group form (focus-group.html) item keys, in form order. Shared items use the interview form's keys.
-  var FG_KEYS = ['r1_1','r1_2','r1_3','r1_4','o1_5','r1_6','n1','t1_7',
-    'r2_1','r2_2','r2_3','r2_4','r2_5','r2_6','r2_7','n2','t2_8','provider_wording',
-    'r3_1_identification','r3_1_preparation','r3_1_approval','r3_1_implementation','r3_1_closure','n3','t3_2',
-    'r4_1','r4_2_risk_rating','r4_2_mitigation','r4_2_engagement','r4_2_grievance','n4','t4_3',
+  var FG_KEYS = ['r1_2','r1_3','r1_6','n1','t1_7',
+    'r2_3','r2_4','r2_7','n2','t2_8','provider_wording',
+    'o3_1','n3','t3_2',
+    'r4_1','x4_2','n4','t4_3',
     't5_1','t5_2','x5_2','t5_3'];
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   var SESSION = null;
@@ -590,7 +590,7 @@
     senior_mgmt:'Senior management (VPS)', esg_leadership:'ESG leadership', division_unit_chief:'Division or unit chief',
     country_office_leadership:'Country office leadership', risk_management:'Risk management (RMG/ESR)', oversight:'Oversight and accountability',
     esg_specialist:'ESG specialist', team_leader_specialist:'Team leader or sector specialist', other_support:'Other support unit',
-    hq:'Headquarters', country_office:'Country office or other office', prefer_not:'Prefer not to say'
+    hq:'Headquarters', country_office:'Country office or other office', other:'Other', prefer_not:'Prefer not to say'
   };
   function groupLabel(v){ return GROUP_LABELS[v] || v; }
   var RATING_KEYS = DIMENSIONS.reduce(function(a,d){ return a.concat(d.items.map(function(i){ return i[0]; })); }, []);
@@ -1160,7 +1160,7 @@
     html += '<div class="desc">Completed by each interviewee in the last four minutes of the interview: six 1–5 statements and four 0–10 recommendation questions (Annex C), in English and Spanish. Add <b>?lang=es</b> to the link to open it in Spanish. No names or emails are stored, and only the date of submission is kept, never the time.</div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(SURVEY_URL)+'" id="surveyLink"><button class="ghost-btn" data-copy-link>Copy link</button><a class="ghost-btn" href="'+esc(SURVEY_URL)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Focus group form</span><span class="live-tag on">Receiving</span></div>';
-    html += '<div class="desc">The Annex B scoring form. Post the link in the Zoom chat at the start of the session. Participants answer “About you” once, then save one section after each discussion (five in all). Each section is saved as it goes, so early leavers still count. The link carries the session code, so use a new code for each session. Add <b>&amp;lang=es</b> for a Spanish session; participants can also switch language on the page. No names or emails are stored.</div>';
+    html += '<div class="desc">The Annex B scoring form. Post the link in the Zoom chat at the start of the session. Participants answer “About you” once, then save one short section after each discussion (five in all, a minute or two each). Each section is saved as it goes, so early leavers still count. The link carries the session code, so use a new code for each session. Add <b>&amp;lang=es</b> for a Spanish session; participants can also switch language on the page. No names or emails are stored.</div>';
     html += '<div class="form-link-row"><label style="font-size:12px;color:var(--ink-soft)">Session code <input id="fgCodeIn" value="'+esc(fgCode)+'" style="flex:0 0 90px;min-width:0;width:90px" maxlength="16"></label></div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(FG_URL+'?s='+fgCode)+'" id="fgLink"><button class="ghost-btn" data-copy-fg>Copy link</button><a class="ghost-btn" id="fgOpen" href="'+esc(FG_URL+'?s='+fgCode)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview notes</span><span class="live-tag on">Receiving</span></div><div class="desc">Kept in the Interview notes tab. Submitted notes feed Explore the Evidence.</div></div>';
@@ -1231,7 +1231,7 @@
     var q=function(v){ v = v==null ? '' : String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
     var lines = [cols.join(',')].concat(Object.keys(people).map(function(k){
       var p = people[k];
-      return cols.map(function(c){ return q(c==='sections' ? p.sections.sort().join(' ') : (c in p && c!=='a' ? p[c] : p.a[c])); }).join(',');
+      return cols.map(function(c){ var v = c==='sections' ? p.sections.sort().join(' ') : (c in p && c!=='a' ? p[c] : p.a[c]); return q(Array.isArray(v) ? v.join(' ') : v); }).join(',');
     }));
     download('idb-espf-focus-groups-'+todayISO()+'.csv', lines.join('\n'), 'text/csv');
   }

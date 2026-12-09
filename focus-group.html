@@ -126,7 +126,7 @@
       sub: 'Focus group form',
       session: 'Session',
       stepAbout: 'Start', stepN: function(n){ return 'Section ' + n; }, stepShort: function(n){ return n; },
-      intro1: 'Thank you for joining. After each discussion we\'ll pause so you can answer a few quick questions here. Each pause takes 2 to 4 minutes, and there are five short sections. Keep this page open. The facilitator will tell you when to open each section.',
+      intro1: 'Thank you for joining. After each discussion we\'ll pause so you can answer a few quick questions here. Each pause takes a minute or two, and there are five short sections. Keep this page open. The facilitator will tell you when to open each section.',
       intro2: 'The form is anonymous. We don\'t ask for your name or email, and your answers can\'t be linked to what you say in the discussion. You can skip any question. Each section is saved when you press Save, so nothing is lost if you have to leave early.',
       codeQ: 'Session code', codeHint: 'The facilitator will share it in the chat.', codeBad: 'Please enter the session code from the chat (letters and numbers only).',
       aboutTitle: 'About you',
@@ -142,7 +142,7 @@
         ['oversight','Oversight and accountability'],
         ['other_support','Other support unit']
       ],
-      locs: [['hq','Headquarters'],['country_office','Country office']],
+      locs: [['hq','Headquarters'],['country_office','Country office'],['other','Other']],
       ready: 'I\'m ready',
       waitTitle: 'You\'re all set',
       waitFirst: 'Section 1 opens after the first discussion. Keep this page open and wait for the facilitator.',
@@ -169,34 +169,27 @@
       providerNote: 'You chose ESG specialist, so the first three statements ask how operational teams experience ESG guidance.',
       sec: {
         '1': { title: 'Working with the requirements', items: [
-          ['r','r1_1','The ESPF\'s standards are relevant to the operations I work on.'],
           ['r','r1_2','ESPF requirements are applied in proportion to the level of environmental and social risk of the operation.'],
           ['r','r1_3','ESPF requirements are effective in identifying and managing environmental and social risks and impacts.'],
-          ['r','r1_4','ESPF requirements improve the quality of the operations I work on.'],
-          ['c','o1_5','Roughly what share of your preparation effort on a typical operation goes to E&S work?', [['lt10','Under 10%'],['10_25','10–25%'],['25_50','25–50%'],['gt50','Over 50%'],['dk','Don\'t know']]],
           ['r','r1_6','The effort or resources the Bank puts into environmental and social work are well spent, given the risks involved.'],
           ['n','n1','How likely are you to recommend the ESPF to another development bank as a model for managing environmental and social risk?'],
           ['t','t1_7','Where do the ESPF requirements add the most value in your work, and where the least?']
         ]},
         '2': { title: 'Getting and giving support', items: [
-          ['r','r2_1','ESG guidance is useful for the decisions I need to make.','Operational teams find ESG guidance useful for the decisions they need to make.'],
-          ['r','r2_2','ESG guidance is available in time for the decisions it is needed for.','Operational teams get ESG guidance in time for the decisions it is needed for.'],
           ['r','r2_3','I can get ESG input when I need it.','Operational teams can get ESG input when they need it.'],
           ['r','r2_4','Roles and responsibilities for E&S work are clear at each phase of the project cycle.'],
-          ['r','r2_5','I am aware of recent changes to ESPF-related procedures.'],
-          ['r','r2_6','The ESPF training I have received is useful in my work.'],
           ['r','r2_7','Overall, ESG support for ESPF implementation is effective.'],
           ['n','n2','How likely are you to recommend to a colleague that they seek ESG\'s advice beyond the required steps, for example informally before a formal review?'],
           ['t','t2_8','What one change would make E&S support more useful to you?','What one change would make E&S support easier to give well?']
         ]},
         '3': { title: 'Where things stall or flow', items: [
-          ['g','r3_1','How much do E&S steps slow operations at each phase?', [['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation','Implementation and supervision'],['closure','Closure']]],
+          ['c','o3_1','At which phase do E&S steps slow operations the most?', [['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation','Implementation and supervision'],['closure','Closure'],['none','None stands out'],['dk','Don\'t know']]],
           ['n','n3','How likely are you to recommend the way your team applies the ESPF day to day (its timing, tools and hand-offs) to another team?'],
           ['t','t3_2','Where does E&S work most often get stuck, and what is usually behind it: the requirement, the support, or the conditions?']
         ]},
         '4': { title: 'Making it routine', items: [
           ['r','r4_1','On my team, E&S considerations are part of normal project work, rather than a separate compliance step.'],
-          ['g','r4_2','How well do you understand each of these concepts?', [['risk_rating','Risk rating'],['mitigation','Mitigation hierarchy'],['engagement','Stakeholder engagement'],['grievance','Grievance mechanisms']]],
+          ['m','x4_2','Which of these concepts still trip people up on your team? Check any that apply.', [['risk_rating','Risk rating'],['mitigation','Mitigation hierarchy'],['engagement','Stakeholder engagement'],['grievance','Grievance mechanisms'],['none','None of these']]],
           ['n','n4','How likely are you to recommend ESPF training and guidance to a new colleague joining your team?'],
           ['t','t4_3','What would make E&S a routine part of the work on your team?']
         ]},
@@ -213,7 +206,7 @@
       sub: 'Formulario del grupo focal',
       session: 'Sesión',
       stepAbout: 'Inicio', stepN: function(n){ return 'Sección ' + n; }, stepShort: function(n){ return n; },
-      intro1: 'Gracias por participar. Después de cada conversación haremos una pausa para que respondas aquí unas preguntas breves. Cada pausa toma de 2 a 4 minutos, y son cinco secciones cortas. Mantén esta página abierta. La persona facilitadora te indicará cuándo abrir cada sección.',
+      intro1: 'Gracias por participar. Después de cada conversación haremos una pausa para que respondas aquí unas preguntas breves. Cada pausa toma uno o dos minutos, y son cinco secciones cortas. Mantén esta página abierta. La persona facilitadora te indicará cuándo abrir cada sección.',
       intro2: 'El formulario es anónimo. No pedimos tu nombre ni tu correo electrónico, y tus respuestas no se pueden vincular con lo que digas en la conversación. Puedes omitir cualquier pregunta. Cada sección se guarda al pulsar Guardar, así que no se pierde nada si tienes que salir antes.',
       codeQ: 'Código de sesión', codeHint: 'La persona facilitadora lo compartirá en el chat.', codeBad: 'Escribe el código de sesión que aparece en el chat (solo letras y números).',
       aboutTitle: 'Sobre ti',
@@ -229,7 +222,7 @@
         ['oversight','Supervisión y rendición de cuentas'],
         ['other_support','Otra unidad de apoyo']
       ],
-      locs: [['hq','Sede'],['country_office','Representación en un país']],
+      locs: [['hq','Sede'],['country_office','Representación en un país'],['other','Otro']],
       ready: 'Estoy listo/a',
       waitTitle: 'Todo listo',
       waitFirst: 'La sección 1 se abre después de la primera conversación. Mantén esta página abierta y espera la indicación de la persona facilitadora.',
@@ -256,34 +249,27 @@
       providerNote: 'Elegiste especialista de ESG, así que las tres primeras afirmaciones preguntan cómo perciben los equipos operativos la orientación de ESG.',
       sec: {
         '1': { title: 'Trabajar con los requisitos', items: [
-          ['r','r1_1','Las normas del MPAS son pertinentes para las operaciones en las que trabajo.'],
           ['r','r1_2','Los requisitos del MPAS se aplican en proporción al nivel de riesgo ambiental y social de la operación.'],
           ['r','r1_3','Los requisitos del MPAS son eficaces para identificar y gestionar los riesgos e impactos ambientales y sociales.'],
-          ['r','r1_4','Los requisitos del MPAS mejoran la calidad de las operaciones en las que trabajo.'],
-          ['c','o1_5','Aproximadamente, ¿qué proporción de tu esfuerzo de preparación en una operación típica se dedica al trabajo ambiental y social?', [['lt10','Menos del 10%'],['10_25','10–25%'],['25_50','25–50%'],['gt50','Más del 50%'],['dk','No sé']]],
           ['r','r1_6','El esfuerzo o los recursos que el Banco dedica al trabajo ambiental y social están bien invertidos, dados los riesgos involucrados.'],
           ['n','n1','¿Qué tan probable es que recomiendes el MPAS a otro banco de desarrollo como modelo para gestionar el riesgo ambiental y social?'],
           ['t','t1_7','¿Dónde aportan más valor los requisitos del MPAS en tu trabajo, y dónde menos?']
         ]},
         '2': { title: 'Obtener y dar apoyo', items: [
-          ['r','r2_1','La orientación de ESG es útil para las decisiones que necesito tomar.','Los equipos operativos encuentran útil la orientación de ESG para las decisiones que necesitan tomar.'],
-          ['r','r2_2','La orientación de ESG está disponible a tiempo para las decisiones que la requieren.','Los equipos operativos reciben la orientación de ESG a tiempo para las decisiones que la requieren.'],
           ['r','r2_3','Puedo obtener aportes de ESG cuando los necesito.','Los equipos operativos pueden obtener aportes de ESG cuando los necesitan.'],
           ['r','r2_4','Las funciones y responsabilidades para el trabajo ambiental y social están claras en cada fase del ciclo del proyecto.'],
-          ['r','r2_5','Estoy al tanto de los cambios recientes en los procedimientos relacionados con el MPAS.'],
-          ['r','r2_6','La capacitación sobre el MPAS que he recibido es útil en mi trabajo.'],
           ['r','r2_7','En general, el apoyo de ESG para la implementación del MPAS es eficaz.'],
           ['n','n2','¿Qué tan probable es que recomiendes a un colega buscar el asesoramiento de ESG más allá de los pasos requeridos, por ejemplo, de manera informal antes de una revisión formal?'],
           ['t','t2_8','¿Qué cambio haría que el apoyo ambiental y social te resultara más útil?','¿Qué cambio facilitaría dar un buen apoyo ambiental y social?']
         ]},
         '3': { title: 'Dónde se traba o fluye el trabajo', items: [
-          ['g','r3_1','¿Cuánto retrasan las operaciones los pasos ambientales y sociales en cada fase?', [['identification','Identificación'],['preparation','Preparación'],['approval','Aprobación'],['implementation','Ejecución y supervisión'],['closure','Cierre']]],
+          ['c','o3_1','¿En qué fase retrasan más las operaciones los pasos ambientales y sociales?', [['identification','Identificación'],['preparation','Preparación'],['approval','Aprobación'],['implementation','Ejecución y supervisión'],['closure','Cierre'],['none','Ninguna en particular'],['dk','No sé']]],
           ['n','n3','¿Qué tan probable es que recomiendes a otro equipo la forma en que tu equipo aplica el MPAS en el día a día (sus tiempos, herramientas y traspasos)?'],
           ['t','t3_2','¿Dónde se traba con más frecuencia el trabajo ambiental y social, y qué suele estar detrás: el requisito, el apoyo o las condiciones?']
         ]},
         '4': { title: 'Hacerlo parte de la rutina', items: [
           ['r','r4_1','En mi equipo, las consideraciones ambientales y sociales forman parte del trabajo normal del proyecto, y no son un paso de cumplimiento aparte.'],
-          ['g','r4_2','¿Qué tan bien entiendes cada uno de estos conceptos?', [['risk_rating','La clasificación de riesgo'],['mitigation','La jerarquía de mitigación'],['engagement','La participación de las partes interesadas'],['grievance','Los mecanismos de reclamación']]],
+          ['m','x4_2','¿Cuáles de estos conceptos todavía generan confusión en tu equipo? Marca todos los que correspondan.', [['risk_rating','La clasificación de riesgo'],['mitigation','La jerarquía de mitigación'],['engagement','La participación de las partes interesadas'],['grievance','Los mecanismos de reclamación'],['none','Ninguno']]],
           ['n','n4','¿Qué tan probable es que recomiendes la capacitación y la orientación sobre el MPAS a un nuevo colega que se incorpore a tu equipo?'],
           ['t','t4_3','¿Qué haría que lo ambiental y social fuera una parte habitual del trabajo en tu equipo?']
         ]},
@@ -338,6 +324,12 @@
     return '<div class="opts">' + opts.map(function(o){
       var checked = cur !== undefined && String(cur) === String(o[0]) ? ' checked' : '';
       return '<label class="' + (o[2]||'') + '"><input type="radio" name="' + esc(name) + '" value="' + esc(o[0]) + '"' + checked + '><span>' + esc(o[1]) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function checks(name, opts, cur){
+    cur = Array.isArray(cur) ? cur : [];
+    return '<div class="opts">' + opts.map(function(o){
+      return '<label><input type="checkbox" name="' + esc(name) + '" value="' + esc(o[0]) + '"' + (cur.indexOf(o[0])>=0 ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
     }).join('') + '</div>';
   }
   function fiveOpts(t){ return [1,2,3,4,5].map(function(n){ return [n, String(n)]; }).concat([['na', t.na, 'na']]); }
@@ -414,6 +406,8 @@
         h += '<fieldset class="ten">' + lg + '<p class="note">' + esc(t.tenNote) + '</p>' + radios(k, tenOpts(t), d[k]) + '<div class="anchors"><span>' + esc(t.lo10) + '</span><span>' + esc(t.mid10) + '</span><span>' + esc(t.hi10) + '</span></div></fieldset>';
       } else if (type === 'c'){
         h += '<fieldset class="choice">' + lg + radios(k, it[3], d[k]) + '</fieldset>';
+      } else if (type === 'm'){
+        h += '<fieldset class="choice">' + lg + checks(k, it[3], d[k]) + '</fieldset>';
       } else if (type === 'g'){
         h += '<fieldset class="five">' + lg + it[3].map(function(row){
           var rk = k + '_' + row[0];
@@ -490,6 +484,12 @@
     if (el.type === 'radio'){
       d[el.name] = (el.value === 'na' || isNaN(Number(el.value))) ? el.value : Number(el.value);
       if (confirmMissing){ confirmMissing = false; document.getElementById('saveBtn').textContent = T[lang].save(n); hideMsg(); }
+    } else if (el.type === 'checkbox'){
+      var boxes = document.querySelectorAll('input[type=checkbox][name="' + el.name + '"]');
+      if (el.checked){
+        boxes.forEach(function(b){ if (b !== el && ((el.value === 'none') !== (b.value === 'none'))) b.checked = false; });
+      }
+      d[el.name] = Array.prototype.filter.call(boxes, function(b){ return b.checked; }).map(function(b){ return b.value; });
     } else if (el.tagName === 'TEXTAREA'){
       d[el.name] = el.value;
     }
