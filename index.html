@@ -521,7 +521,7 @@
         <div class="sub" id="brandSub">&nbsp;</div>
       </div>
       <div id="navBody"></div>
-      <div class="nav-note">Agreement #B260203 · VPS/ESG. Explore the Evidence answers only from survey responses marked Included on the Admin tab, plus this work plan.</div>
+      <div class="nav-note">Agreement #B260203 · VPS/ESG. Explore the Evidence answers only from submitted interview and focus group notes, rating responses marked Included on the Admin tab, the ESPF documents and this work plan.</div>
       <div class="nav-foot">
         <div class="save-state"><span class="dot" id="saveDot"></span><span id="saveText">Loading…</span></div>
         <div class="nav-actions">
@@ -738,7 +738,8 @@
   // ---------- Render ----------
   function renderTopbar(){
     var tb = document.getElementById('topbar');
-    var planActive = (currentTab!=='admin' && currentTab!=='ask' && currentTab!=='notes') ? ' active':'';
+    var planActive = (currentTab!=='admin' && currentTab!=='ask' && currentTab!=='notes' && currentTab!=='fg') ? ' active':'';
+    var nFgOver = fgOverdueCount();
     var nOver = notesOverdueCount();
     var nNew = unreviewedCount();
     var email = SESSION && SESSION.user ? SESSION.user.email : '';
@@ -747,6 +748,7 @@
       '<button class="toplevel-btn'+planActive+'" data-tab="overview">Work Plan</button>' +
       '<button class="toplevel-btn'+(currentTab==='ask'?' active':'')+'" data-tab="ask">Explore the Evidence</button>' +
       '<button class="toplevel-btn'+(currentTab==='notes'?' active':'')+'" data-tab="notes">Interview notes'+(nOver?'<span class="toplevel-badge" title="Notes past the 24-hour mark">'+nOver+'</span>':'')+'</button>' +
+      '<button class="toplevel-btn'+(currentTab==='fg'?' active':'')+'" data-tab="fg">Focus groups'+(nFgOver?'<span class="toplevel-badge" title="Notes past the 24-hour mark">'+nFgOver+'</span>':'')+'</button>' +
       '<button class="toplevel-btn'+(currentTab==='admin'?' active':'')+'" data-tab="admin">Admin'+(nNew?'<span class="toplevel-badge" title="Unreviewed submissions">'+nNew+'</span>':'')+'</button>';
     tb.querySelectorAll('.toplevel-btn').forEach(function(btn){
       btn.addEventListener('click', function(){ goTab(btn.getAttribute('data-tab')); });
@@ -794,6 +796,18 @@
       body.querySelectorAll('[data-rail-new]').forEach(function(el){ el.addEventListener('click', async function(){
         if (NOTE_EDIT && NOTE_EDIT.dirty && (NOTE_EDIT.data.details||{}).code){ if (!(await saveNote())) return; }
         newNote(); }); });
+    } else if (currentTab === 'fg'){
+      var recentFg = FG_NOTES.slice(0, 15);
+      body.innerHTML = '<div class="rail-section"><h4>Focus groups</h4>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55;margin-bottom:10px;">Complete within 24 hours of each session. Tag what people said by role group, never by name. Use the same session code as the form link (FG01, FG02…) so the scores attach. The scores open once the notes are submitted.</div>' +
+        (recentFg.length ? recentFg.map(function(n){ return '<button class="rail-q" data-rail-fg="'+n.id+'">'+esc(n.session_code)+' · '+(n.status==='submitted'?'submitted':(fgOverdue(n)?'overdue':'draft'))+'</button>'; }).join('') : '') +
+        '<button class="rail-q" data-rail-fg-new>+ New focus group notes</button></div>';
+      body.querySelectorAll('[data-rail-fg]').forEach(function(el){ el.addEventListener('click', async function(){
+        if (FG_EDIT && FG_EDIT.dirty && (FG_EDIT.data.details||{}).code){ if (!(await saveFg())) return; }
+        openFg(el.getAttribute('data-rail-fg')); }); });
+      body.querySelectorAll('[data-rail-fg-new]').forEach(function(el){ el.addEventListener('click', async function(){
+        if (FG_EDIT && FG_EDIT.dirty && (FG_EDIT.data.details||{}).code){ if (!(await saveFg())) return; }
+        newFg(); }); });
     } else if (currentTab === 'admin'){
       body.innerHTML = '<div class="rail-section"><h4>About this tab</h4>' +
         '<div style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.55;">Shows what has arrived from each web form, how complete it is, and which groups are covered. Nothing reaches Explore the Evidence until you mark it <b>Included</b>.<br><br>The Admin badge counts submissions nobody has reviewed yet. This page checks for new arrivals every minute while it is open.</div></div>';
@@ -848,12 +862,14 @@
     else if (currentTab==='admin') main.innerHTML = renderAdmin();
     else if (currentTab==='people') main.innerHTML = renderPeople();
     else if (currentTab==='notes') main.innerHTML = renderNotesTab();
+    else if (currentTab==='fg') main.innerHTML = renderFgTab();
     else main.innerHTML = renderStage(findStage(currentTab));
     wireInteractions();
     if (currentTab==='ask'){ renderChatMessages(); wireChatInteractions(); }
     if (currentTab==='admin') wireAdmin();
     if (currentTab==='people') wirePeople();
     if (currentTab==='notes') wireNotes();
+    if (currentTab==='fg') wireFg();
   }
 
   var startEditing = false;
@@ -1164,7 +1180,8 @@
     html += '<div class="form-link-row"><label style="font-size:12px;color:var(--ink-soft)">Session code <input id="fgCodeIn" value="'+esc(fgCode)+'" style="flex:0 0 90px;min-width:0;width:90px" maxlength="16"></label></div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(FG_URL+'?s='+fgCode)+'" id="fgLink"><button class="ghost-btn" data-copy-fg>Copy link</button><a class="ghost-btn" id="fgOpen" href="'+esc(FG_URL+'?s='+fgCode)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview notes</span><span class="live-tag on">Receiving</span></div><div class="desc">Kept in the Interview notes tab. Submitted notes feed Explore the Evidence.</div></div>';
-    ['Focus group notes','Document review log'].forEach(function(n){
+    html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Focus group notes</span><span class="live-tag on">Receiving</span></div><div class="desc">Kept in the Focus groups tab: notes, transcript and the session’s form scores, matched by session code.</div></div>';
+    ['Document review log'].forEach(function(n){
       html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">'+n+'</span><span class="live-tag off">Not set up</span></div><div class="desc">Not connected yet — can be added the same way once the template is agreed in Phase 2.</div></div>';
     });
     html += '</div>';
@@ -1425,7 +1442,10 @@
   var NOTE_SAVE_STATE = '';     // '', 'saving', 'saved', 'error:<msg>'
   var NOTES_FILTER = 'all';
   var NOTES_DELEGATED = false;
-  function mark(){ NOTE_EDIT.dirty = true; if (NOTE_SAVE_STATE!=='saving'){ NOTE_SAVE_STATE=''; refreshSaveLabel(); } }
+  function ED(){ return currentTab==='fg' ? FG_EDIT : (currentTab==='notes' ? NOTE_EDIT : null); }
+  function mark(){ var e=ED(); if (!e) return; e.dirty = true;
+    if (currentTab==='fg'){ if (FG_SAVE_STATE!=='saving'){ FG_SAVE_STATE=''; refreshSaveLabel(); } }
+    else if (NOTE_SAVE_STATE!=='saving'){ NOTE_SAVE_STATE=''; refreshSaveLabel(); } }
 
   async function loadNotes(){
     var r = await sb.from('idb_interview_notes').select('id,interview_code,interview_date,interviewer,role_group,based_at,status,updated_at,updated_by,submitted_at,created_by').order('interview_date', {ascending:false, nullsFirst:true});
@@ -1448,7 +1468,7 @@
     for (var i=0;i<ks.length-1;i++){ var k=ks[i]; if (o[k]==null || typeof o[k]!=='object') o[k] = /^\d+$/.test(ks[i+1]) ? [] : {}; o=o[k]; }
     o[ks[ks.length-1]] = val;
   }
-  function nv(path){ var v=getP(NOTE_EDIT.data, path); return v==null?'':v; }
+  function nv(path){ var v=getP(ED().data, path); return v==null?'':v; }
 
   // --- field builders ---
   function fText(path, label, opts){ opts=opts||{};
@@ -1461,10 +1481,10 @@
     return '<div class="nt-field nt-wide"><span class="nt-label">'+esc(label)+'</span><div class="nt-chips">'+list.map(function(o){
       return '<label class="nt-chip"><input type="radio" name="'+path+'" data-f="'+path+'" value="'+esc(o[0])+'"'+(cur===o[0]?' checked':'')+'><span>'+esc(o[1])+'</span></label>'; }).join('')+
       (cur?'<button type="button" class="nt-clear" data-clear="'+path+'">clear</button>':'')+'</div></div>'; }
-  function fChecks(path, label, list){ var cur=getP(NOTE_EDIT.data, path)||[];
+  function fChecks(path, label, list){ var cur=getP(ED().data, path)||[];
     return '<div class="nt-field nt-wide"><span class="nt-label">'+esc(label)+'</span><div class="nt-chips">'+list.map(function(o){
       return '<label class="nt-chip"><input type="checkbox" data-multi="'+path+'" value="'+esc(o[0])+'"'+(cur.indexOf(o[0])>=0?' checked':'')+'><span>'+esc(o[1])+'</span></label>'; }).join('')+'</div></div>'; }
-  function fCheck(path, label){ return '<label class="nt-chip nt-single"><input type="checkbox" data-bool="'+path+'"'+(getP(NOTE_EDIT.data,path)?' checked':'')+'><span>'+esc(label)+'</span></label>'; }
+  function fCheck(path, label){ return '<label class="nt-chip nt-single"><input type="checkbox" data-bool="'+path+'"'+(getP(ED().data,path)?' checked':'')+'><span>'+esc(label)+'</span></label>'; }
   function ntSection(num, title, inner, note){ return '<section class="nt-sec"><h3>'+(num?'<span class="nt-num">'+num+'</span>':'')+esc(title)+'</h3>'+(note?'<div class="nt-secnote">'+note+'</div>':'')+'<div class="nt-grid">'+inner+'</div></section>'; }
 
   function renderNotesTab(){ return NOTE_EDIT ? renderNoteEditor() : renderNotesList(); }
@@ -1594,7 +1614,7 @@
     if (NOTE_SAVE_STATE.indexOf('error:')===0) return 'Not saved: '+esc(NOTE_SAVE_STATE.slice(6));
     return NOTE_EDIT && NOTE_EDIT.dirty ? 'Unsaved changes' : (NOTE_EDIT && NOTE_EDIT.id ? 'Saved' : 'Not saved yet');
   }
-  function refreshSaveLabel(){ var el=document.getElementById('ntSave'); if (el) el.textContent = noteSaveLabel(); }
+  function refreshSaveLabel(){ var el=document.getElementById('ntSave'); if (el) el.textContent = currentTab==='fg' ? fgSaveLabel() : noteSaveLabel(); }
   function ntMsg(text, isErr){ var el=document.getElementById('ntMsg'); if (el){ el.textContent=text; el.className='nt-msg'+(text?(isErr?' err':' ok'):''); } }
 
   async function saveNote(newStatus){
@@ -1627,7 +1647,7 @@
   function newNote(){
     NOTE_EDIT = { id:null, status:'draft', dirty:true, data:{ details:{ code: nextInterviewCode(), date: todayISO() } } };
     var me = SESSION && SESSION.user ? SESSION.user.email : '';
-    NOTE_INTERVIEWERS.forEach(function(p){ var first=p[0].split(' ')[0].toLowerCase(); if (me.toLowerCase().indexOf(first)===0) NOTE_EDIT.data.details.interviewer = p[0]; });
+    NOTE_INTERVIEWERS.forEach(function(p){ var nm=p[0].toLowerCase().split(' '), m=me.toLowerCase(); if (m.indexOf(nm[0])===0 || m.indexOf(nm[0].charAt(0)+nm[nm.length-1])===0) NOTE_EDIT.data.details.interviewer = p[0]; });
     NOTE_SAVE_STATE=''; renderAll(); window.scrollTo(0,0);
   }
   function rerenderEditorKeepScroll(){ var y=window.scrollY; renderAll(); window.scrollTo(0,y); }
@@ -1639,26 +1659,7 @@
     main.querySelectorAll('[data-note-open]').forEach(function(tr){ tr.addEventListener('click', function(){ openNote(tr.getAttribute('data-note-open')); }); });
     if (!NOTE_EDIT) return;
 
-    if (!NOTES_DELEGATED){ NOTES_DELEGATED = true;
-    main.addEventListener('input', function(e){
-      if (currentTab!=='notes' || !NOTE_EDIT) return;
-      var el=e.target, f=el.getAttribute && el.getAttribute('data-f');
-      if (f && el.type!=='radio'){ setP(NOTE_EDIT.data, f, el.type==='number' ? (el.value===''?'':Number(el.value)) : el.value); mark();
-        if (f==='details.code'){ var h=main.querySelector('.page-head h2'); if (h) h.textContent = el.value || 'New interview'; } }
-    });
-    main.addEventListener('change', function(e){
-      if (currentTab!=='notes' || !NOTE_EDIT) return;
-      var el=e.target;
-      if (el.type==='radio' && el.getAttribute('data-f')){ setP(NOTE_EDIT.data, el.getAttribute('data-f'), el.value); mark(); rerenderEditorKeepScroll(); }
-      else if (el.tagName==='SELECT' && el.getAttribute('data-f')){ var fp=el.getAttribute('data-f'); setP(NOTE_EDIT.data, fp, el.value); if (/^deep\.\d+\.qid$/.test(fp) && el.value!=='other') setP(NOTE_EDIT.data, fp.replace('qid','question'), questionText(el.value)); mark(); if (fp==='deep.module' || /^deep\.\d+\.qid$/.test(fp) || fp==='details.role_group') rerenderEditorKeepScroll(); }
-      else if (el.getAttribute && el.getAttribute('data-multi')){
-        var p=el.getAttribute('data-multi'), arr=(getP(NOTE_EDIT.data,p)||[]).slice(), i=arr.indexOf(el.value);
-        if (el.checked && i<0) arr.push(el.value); if (!el.checked && i>=0) arr.splice(i,1);
-        setP(NOTE_EDIT.data, p, arr); mark();
-      }
-      else if (el.getAttribute && el.getAttribute('data-bool')){ setP(NOTE_EDIT.data, el.getAttribute('data-bool'), el.checked); mark(); if (/\.concern$/.test(el.getAttribute('data-bool'))) rerenderEditorKeepScroll(); }
-    });
-    }
+    setupEditorDelegation();
     main.querySelectorAll('[data-clear]').forEach(function(b){ b.addEventListener('click', function(){ setP(NOTE_EDIT.data, b.getAttribute('data-clear'), ''); mark(); rerenderEditorKeepScroll(); }); });
     main.querySelectorAll('[data-note-back]').forEach(function(b){ b.addEventListener('click', async function(){
       if (NOTE_EDIT.dirty && (NOTE_EDIT.data.details||{}).code){ var ok = await saveNote(); if (!ok) return; }
@@ -1682,6 +1683,295 @@
     }); });
   }
   window.addEventListener('beforeunload', function(e){ if (NOTE_EDIT && NOTE_EDIT.dirty){ e.preventDefault(); e.returnValue=''; } });
+  function setupEditorDelegation(){
+    if (NOTES_DELEGATED) return; NOTES_DELEGATED = true;
+    var main = document.getElementById('main');
+    main.addEventListener('input', function(e){
+      var E=ED(); if (!E) return;
+      var el=e.target, f=el.getAttribute && el.getAttribute('data-f');
+      if (f && el.type!=='radio'){ setP(E.data, f, el.type==='number' ? (el.value===''?'':Number(el.value)) : el.value); mark();
+        if (f==='details.code'){ var h=main.querySelector('.page-head h2'); if (h) h.textContent = el.value || (currentTab==='fg'?'New session':'New interview'); } }
+    });
+    main.addEventListener('change', function(e){
+      var E=ED(); if (!E) return;
+      var el=e.target;
+      if (el.type==='radio' && el.getAttribute('data-f')){ setP(E.data, el.getAttribute('data-f'), el.value); mark(); rerenderEditorKeepScroll(); }
+      else if (el.tagName==='SELECT' && el.getAttribute('data-f')){ var fp=el.getAttribute('data-f'); setP(E.data, fp, el.value); if (currentTab==='notes' && /^deep\.\d+\.qid$/.test(fp) && el.value!=='other') setP(E.data, fp.replace('qid','question'), questionText(el.value)); mark(); if (currentTab==='notes' && (fp==='deep.module' || /^deep\.\d+\.qid$/.test(fp) || fp==='details.role_group')) rerenderEditorKeepScroll(); }
+      else if (el.getAttribute && el.getAttribute('data-multi')){
+        var p=el.getAttribute('data-multi'), arr=(getP(E.data,p)||[]).slice(), i=arr.indexOf(el.value);
+        if (el.checked && i<0) arr.push(el.value); if (!el.checked && i>=0) arr.splice(i,1);
+        setP(E.data, p, arr); mark();
+      }
+      else if (el.getAttribute && el.getAttribute('data-bool')){ setP(E.data, el.getAttribute('data-bool'), el.checked); mark(); if (/\.concern$/.test(el.getAttribute('data-bool'))) rerenderEditorKeepScroll(); }
+    });
+  }
+
+  // ---------- Focus group notes (Annex B / p2-3 record; team only, no participant names) ----------
+  var FG_PEOPLE = NOTE_INTERVIEWERS;
+  var FG_ROLE_GROUPS = [['senior_mgmt','Senior leadership'],['esg_specialist','ESG specialist'],['risk_management','RMG/ESR'],['division_unit_chief','Division chief or manager'],['team_leader_specialist','Team leader or sector specialist'],['oversight','Oversight and accountability'],['other_support','Other support unit']];
+  var FG_SOURCES = NOTE_SOURCES.slice(0,3).concat([['mixed','Mixed'],['not_clear','Not clear']]);
+  var FG_DISCUSSIONS = [
+    ['d1','Discussion 1: Working with the requirements','Covers F1–F6, O1–O3, X1.',['F1','F2','F3','F4','F5','F6','O1','O2','O3','X1','X2']],
+    ['d2','Discussion 2: Getting and giving support','Covers S1–S7, X1, X3.',['S1','S2','S3','S4','S5','S6','S7','X1','X2','X3']],
+    ['d3','Discussion 3: Where things stall or flow','Covers O4, S3, O3, X1.',['O4','O3','S3','X1','X2']],
+    ['d4','Discussion 4: Making it routine','Covers I1–I3.',['I1','I2','I3','X1','X2']]
+  ];
+  var FG_CONCEPTS = [['risk_rating','Risk rating'],['mitigation','Mitigation hierarchy'],['engagement','Stakeholder engagement'],['grievance','Grievance mechanisms']];
+  // Focus group form items (focus-group.html), in form order. Type: r = 1–5, n = 0–10 net score, c = one choice, m = check list, t = open text.
+  var FG_ITEMS = [
+    ['r','r1_2','1.1 Requirements are proportionate to risk'],['r','r1_3','1.2 Requirements are effective'],['r','r1_6','1.3 E&S effort is well spent'],
+    ['n','n1','1.4 Net score: recommend the ESPF to another bank'],['t','t1_7','1.5 Where the requirements add most and least value'],
+    ['r','r2_3','2.1 Can get ESG input when needed'],['r','r2_4','2.2 Roles clear at each phase'],['r','r2_7','2.3 ESG support is effective overall'],
+    ['n','n2','2.4 Net score: seek ESG advice beyond required steps'],['t','t2_8','2.5 One change to E&S support'],
+    ['c','o3_1','3.1 Phase where E&S steps slow operations most',[['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation','Implementation and supervision'],['closure','Closure'],['none','None stands out'],['dk','Don’t know']]],
+    ['n','n3','3.2 Net score: recommend my team’s day-to-day practice'],['t','t3_2','3.3 Where E&S work gets stuck, and why'],
+    ['r','r4_1','4.1 E&S is part of normal project work'],['m','x4_2','4.2 Concepts that still trip people up',FG_CONCEPTS.concat([['none','None of these']])],
+    ['n','n4','4.3 Net score: recommend ESPF training and guidance'],['t','t4_3','4.4 What would make E&S routine'],
+    ['t','t5_1','5.1 One thing to keep'],['t','t5_2','5.2 One thing to change first'],
+    ['c','x5_2','5.3 The change is mostly about',[['framework','The framework itself'],['support','The support'],['conditions','How operations are set up'],['unsure','Not sure']]],
+    ['t','t5_3','5.4 Anything else']
+  ];
+  var FG_NOTES = [];
+  var FG_EDIT = null;
+  var FG_SAVE_STATE = '';
+  var FG_FILTER = 'all';
+
+  async function loadFgNotes(){
+    var r = await sb.from('idb_focus_group_notes').select('id,session_code,session_date,facilitator,language,participants,status,updated_at,updated_by,submitted_at').order('session_date', {ascending:false, nullsFirst:true});
+    if (r.error) throw new Error(r.error.message);
+    FG_NOTES = r.data || [];
+  }
+  function fgOverdue(n){ var due=noteDueDate({interview_date:n.session_date}); return n.status!=='submitted' && due && todayISO() > due; }
+  function fgOverdueCount(){ return FG_NOTES.filter(fgOverdue).length; }
+  function nextFgCode(){
+    var max=0; FG_NOTES.concat((STATE.fgRows||[]).map(function(r){ return {session_code:r.session_code}; })).forEach(function(n){ var m=/^FG(\d+)$/.exec(n.session_code||''); if (m) max=Math.max(max, parseInt(m[1],10)); });
+    var known = FG_NOTES.map(function(n){ return n.session_code; });
+    var formOnly = (STATE.fgRows||[]).map(function(r){ return r.session_code; }).filter(function(c){ return c && /^FG\d+$/.test(c) && known.indexOf(c)<0; }).sort();
+    if (formOnly.length) return formOnly[0];
+    var k=max+1; return 'FG'+(k<10?'0':'')+k;
+  }
+  function fgFormPeople(code){
+    var seen={}; (STATE.fgRows||[]).forEach(function(r){ if (r.session_code===code) seen[r.respondent_id||r.id]=true; }); return Object.keys(seen).length;
+  }
+
+  function fgScoresHtml(code, unlocked){
+    var rows = (STATE.fgRows||[]).filter(function(r){ return r.session_code===code; });
+    var people = {};
+    rows.forEach(function(r){ var k=r.respondent_id||r.id; var p=people[k]=people[k]||{a:{},role:r.stakeholder_group,based:r.role_level,secs:[]}; Object.keys(r.answers||{}).forEach(function(x){ p.a[x]=r.answers[x]; }); if (p.secs.indexOf(r.form_section)<0) p.secs.push(r.form_section); });
+    var list = Object.keys(people).map(function(k){ return people[k]; });
+    var n = list.length;
+    var h = '<div class="nt-field nt-wide"><div class="nt-secnote"><b>'+n+'</b> participant'+(n===1?'':'s')+' used the form for '+esc(code||'this session')+'. Sections received: '+[1,2,3,4,5].map(function(s){ return 'S'+s+' '+list.filter(function(p){ return p.secs.indexOf(String(s))>=0; }).length; }).join(' · ')+'.';
+    if (!code) return h+'</div></div>';
+    if (!unlocked) return h+' The scores open once these notes are submitted, as the guide asks: write up the discussion before looking at the form results.</div></div>';
+    if (n < MIN_GROUP) h += ' <span class="small-flag">under '+MIN_GROUP+': don’t report this session on its own</span>';
+    h += '</div></div>';
+    if (!n) return h;
+    var byGroup = {}; list.forEach(function(p){ var g=labelOf(FG_ROLE_GROUPS,p.role)||'Not stated'; byGroup[g]=(byGroup[g]||0)+1; });
+    h += '<div class="nt-field nt-wide"><span class="nt-label">Who used the form</span><div>'+Object.keys(byGroup).map(function(g){ return esc(g)+' '+byGroup[g]; }).join(' · ')+'</div></div>';
+    var tbl = '<table class="coverage-table"><thead><tr><th>Item</th><th class="n">Answered</th><th class="n">Median</th><th class="n">Share 4–5</th><th class="n">Share 1–2</th><th class="n">Net score</th></tr></thead><tbody>';
+    var opens = '', choices = '';
+    FG_ITEMS.forEach(function(it){
+      var k=it[1];
+      var vals = list.map(function(p){ return p.a[k]; }).filter(function(v){ return v!==undefined && v!==null && v!==''; });
+      if (it[0]==='r' || it[0]==='n'){
+        var nums = vals.filter(function(v){ return typeof v==='number'; }).sort(function(a,b){ return a-b; });
+        var m = nums.length ? (nums.length%2 ? nums[(nums.length-1)/2] : (nums[nums.length/2-1]+nums[nums.length/2])/2) : null;
+        var pct = function(c){ return nums.length ? Math.round(c/nums.length*100)+'%' : '—'; };
+        if (it[0]==='r'){
+          tbl += '<tr><td>'+esc(it[2])+'</td><td class="n">'+nums.length+(vals.length>nums.length?' (+'+(vals.length-nums.length)+' N/A)':'')+'</td><td class="n">'+(m==null?'—':m)+'</td><td class="n">'+pct(nums.filter(function(v){ return v>=4; }).length)+'</td><td class="n">'+pct(nums.filter(function(v){ return v<=2; }).length)+'</td><td class="n">—</td></tr>';
+        } else {
+          var net = nums.length ? Math.round((nums.filter(function(v){ return v>=9; }).length - nums.filter(function(v){ return v<=6; }).length)/nums.length*100) : null;
+          tbl += '<tr><td>'+esc(it[2])+'</td><td class="n">'+nums.length+(vals.length>nums.length?' (+'+(vals.length-nums.length)+' N/A)':'')+'</td><td class="n">'+(m==null?'—':m)+'</td><td class="n">—</td><td class="n">—</td><td class="n">'+(net==null?'—':(net>0?'+':'')+net)+'</td></tr>';
+        }
+      } else if (it[0]==='c' || it[0]==='m'){
+        var counts = {}; vals.forEach(function(v){ (Array.isArray(v)?v:[v]).forEach(function(x){ counts[x]=(counts[x]||0)+1; }); });
+        choices += '<div class="nt-field nt-wide"><span class="nt-label">'+esc(it[2])+' ('+vals.length+' answered)</span><div>'+(vals.length ? it[3].filter(function(o){ return counts[o[0]]; }).map(function(o){ return esc(o[1])+' <b>'+counts[o[0]]+'</b>'; }).join(' · ') : '—')+'</div></div>';
+      } else {
+        if (vals.length) opens += '<div class="nt-field nt-wide"><span class="nt-label">'+esc(it[2])+' ('+vals.length+')</span>'+vals.map(function(v){ return '<div class="resp-open">'+esc(v)+'</div>'; }).join('')+'</div>';
+      }
+    });
+    tbl += '</tbody></table>';
+    h += '<div class="nt-field nt-wide">'+tbl+'<span class="nt-hint">1–5 items: median and shares. Net score = share scoring 9–10 minus share scoring 0–6.</span></div>' + choices + opens;
+    return h;
+  }
+
+  function renderFgTab(){ return FG_EDIT ? renderFgEditor() : renderFgList(); }
+
+  function renderFgList(){
+    var nSub = FG_NOTES.filter(function(n){ return n.status==='submitted'; }).length;
+    var nForms = {}; (STATE.fgRows||[]).forEach(function(r){ if (r.session_code) nForms[r.session_code]=true; });
+    var html = '<div class="page-head"><div class="kicker">Root Change team only</div><h2>Focus groups</h2>';
+    html += '<div class="meta">One record per session, following the Focus Group Discussion Guide (Annex B) and the p2-3 record. Each record holds the notes, the de-identified transcript and the session’s scores from the focus group form, matched by session code. No names of people, operations or units. Notes are due within 24 hours.</div></div>';
+    html += '<div class="stat-strip">'+statBlock('Sessions logged', FG_NOTES.length, 'notes started')+statBlock('Submitted', nSub, 'notes complete')+statBlock('Form sessions', Object.keys(nForms).length, 'with form responses')+statBlock('Overdue', fgOverdueCount(), 'past the 24-hour mark')+'</div>';
+    html += '<div class="nt-toolbar"><button class="note-save-btn" data-fg-new>+ New focus group notes</button>';
+    html += [['all','All'],['draft','Drafts'],['submitted','Submitted']].map(function(f){ return '<button class="filter-btn'+(FG_FILTER===f[0]?' on':'')+'" data-fg-filter="'+f[0]+'">'+f[1]+'</button>'; }).join('')+'</div>';
+    var rows = FG_NOTES.filter(function(n){ return FG_FILTER==='all' || n.status===FG_FILTER; });
+    var orphan = Object.keys(nForms).filter(function(c){ return !FG_NOTES.some(function(n){ return n.session_code===c; }); });
+    if (orphan.length) html += '<div class="arrival-banner quiet">Form responses but no notes yet: '+orphan.map(esc).join(', ')+'. Start notes with the same session code to link them.</div>';
+    if (!rows.length) html += '<div class="alerts-empty">'+(FG_NOTES.length?'Nothing in this view.':'No focus group notes yet. Start one after your first session.')+'</div>';
+    else {
+      html += '<table class="coverage-table nt-list"><thead><tr><th>Session</th><th>Date</th><th>Facilitator</th><th>Language</th><th class="n">Participants</th><th class="n">Used the form</th><th>Status</th><th>Last saved</th></tr></thead><tbody>';
+      rows.forEach(function(n){
+        var st = n.status==='submitted' ? '<span class="nt-tag ok">Submitted</span>' : (fgOverdue(n) ? '<span class="nt-tag over">Overdue</span>' : '<span class="nt-tag draft">Draft</span>');
+        html += '<tr class="nt-row" data-fg-open="'+n.id+'"><td><b>'+esc(n.session_code)+'</b></td><td>'+(n.session_date?fmtDate(n.session_date):'—')+'</td><td>'+esc(n.facilitator||'—')+'</td><td>'+(n.language==='es'?'Spanish':(n.language==='en'?'English':'—'))+'</td><td class="n">'+(n.participants==null?'—':n.participants)+'</td><td class="n">'+fgFormPeople(n.session_code)+'</td><td>'+st+'</td><td>'+esc(relTime(n.updated_at))+(n.updated_by?' · '+esc(n.updated_by.split('@')[0]):'')+'</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    return html;
+  }
+
+  function renderFgEditor(){
+    var code = nv('details.code');
+    var html = '<div class="nt-head"><button class="ghost-btn" data-fg-back>← All focus groups</button><span class="nt-save" id="ntSave">'+fgSaveLabel()+'</span></div>';
+    html += '<div class="page-head"><div class="kicker">Focus group notes · '+(FG_EDIT.status==='submitted'?'submitted':'draft')+'</div><h2>'+esc(code||'New session')+'</h2>';
+    html += '<div class="meta">Write what participants said, tagged by role group, never by name. Keep what was said separate from your reading of it. Drafts save automatically every 15 seconds. The session code must match the code in the form link so the scores attach.</div></div>';
+
+    var comp = FG_ROLE_GROUPS.map(function(g){ return fText('comp.'+g[0], g[1], {type:'number', min:0}); }).join('');
+    html += ntSection('', 'Session details',
+      fText('details.code','Session code',{req:1,ph:'FG01'}) +
+      fText('details.date','Date',{req:1,type:'date'}) +
+      fText('details.length','Length (minutes)',{type:'number',min:0}) +
+      fSelect('details.facilitator','Facilitator',FG_PEOPLE,{req:1}) +
+      fSelect('details.co_facilitator','Co-facilitator',FG_PEOPLE.concat([['vps_esg','VPS/ESG focal point'],['none','None']])) +
+      fSelect('details.note_taker','Note-taker',FG_PEOPLE.concat([['none_recorded','None (recorded)']])) +
+      fSelect('details.language','Language',[['en','English'],['es','Spanish']]) +
+      fSelect('details.mode','Format',[['virtual','Virtual (Zoom)'],['in_person','In person'],['hybrid','Hybrid']]) +
+      fText('details.participants','Participants',{req:1,type:'number',min:0}) +
+      fRadio('details.recorded','Recorded?',[['yes','Yes'],['no','No']]) +
+      fRadio('details.transcript','Transcript?',[['yes','Yes'],['no','No']]));
+    html += ntSection('', 'Composition by role group (counts, no names)', comp +
+      fText('based.hq','Based at headquarters',{type:'number',min:0}) + fText('based.country_office','Based in a country office',{type:'number',min:0}) + fText('based.other','Based elsewhere',{type:'number',min:0}) +
+      fArea('composition.notes','Anything about the mix that matters for reading the session (for example, specialists over a third of the room, someone senior present)','',2));
+
+    FG_DISCUSSIONS.forEach(function(dd, i){
+      var p = dd[0], inner =
+        fArea(p+'.examples','Examples offered (one line each, no operation names)','',2) +
+        fArea(p+'.chosen','The example the group worked with: what happened?','',3) +
+        fChecks(p+'.phase','Phase',NOTE_PHASES) +
+        fArea(p+'.reflect','Reflect: reactions (what stood out, frustrated, went well)','',3) +
+        fArea(p+'.interpret','Interpret: why it went that way; is it typical?','',3) +
+        fRadio(p+'.source','Participants put the difficulty mainly down to',FG_SOURCES) +
+        fArea(p+'.agree','Where the room agreed and disagreed, by role group [X2]','',2) +
+        fArea(p+'.change','Change ideas raised [X4]','',2);
+      if (p==='d2') inner += fArea('d2.listen_for','Listen for: is guidance useful and timely; how people hear about procedure changes; training [S1, S4, S5]','These are no longer on the form, so this is the evidence for them.',2);
+      if (p==='d4') inner += fChecks('d4.concepts','Concepts described as unclear [I2]',FG_CONCEPTS);
+      inner += fChecks(p+'.codes','Matrix codes reached',dd[3].map(function(c){ return [c,c]; })) + fText(p+'.minutes','Minutes used',{type:'number',min:0});
+      html += ntSection(String(i+1), dd[1], inner, esc(dd[2]));
+    });
+
+    html += ntSection('5', 'Closing round: keep one, change one',
+      fArea('closing.keep','Keep: one line per person, tagged by role group [X3]','',4) +
+      fArea('closing.change','Change first: one line per person, tagged by role group [X4]','',4) +
+      fChecks('closing.about','The changes were mostly about',[['framework','Framework itself'],['support','Support'],['operations','How operations are set up']]) +
+      fArea('closing.priorities','Which changes would make the biggest difference, and what would get in the way','',3));
+
+    var q=''; for (var j=0;j<6;j++){ q += fArea('quotes.'+j+'.text','Quote '+(j+1)+' (word for word, original language, nothing identifying)','',2) + fSelect('quotes.'+j+'.role','Role group',FG_ROLE_GROUPS) + fText('quotes.'+j+'.about','About (topic or code)'); }
+    html += ntSection('6', 'Best quotes', q);
+
+    html += ntSection('7', 'Transcript',
+      fText('transcript.link','Link to the transcript file (Drive)',{cls:'nt-wide'}) +
+      fArea('transcript.text','De-identified transcript','Remove names of people, operations and units before pasting. Kept with the notes for the team; Explore the Evidence uses the notes, not the raw transcript.',12));
+
+    html += ntSection('8', 'Scores from the focus group form', fgScoresHtml(code, FG_EDIT.status==='submitted'));
+
+    html += ntSection('9', 'Quick review (after the session)',
+      fArea('review.takeaways','Top three takeaways','',3) +
+      fArea('review.new','What was new compared with the interviews?','',2) +
+      fArea('review.confirmed','What confirmed the interviews?','',2) +
+      fArea('review.contradicted','What contradicted them?','',2) +
+      fArea('review.test_next','What should the next session test?','',2) +
+      fArea('review.timing','Timing: did it fit in 90 minutes? Where did time go?','',2) +
+      fArea('review.facilitation','What to change in the guide or the form before the next session','',2) +
+      fArea('review.affected','Anything that affected the session (late start, tech problems, someone senior present)','',2));
+
+    html += ntSection('', 'Sign-off',
+      fRadio('signoff.method','Completed by',[['manual','Option 1: manual'],['ai_checked','Option 2: AI pre-fill from transcript, checked by facilitator']]) +
+      fText('signoff.initials','Facilitator initials'));
+
+    html += '<div class="nt-actions"><div id="ntMsg" class="nt-msg"></div>';
+    html += '<button class="ghost-btn" data-fg-save>Save draft</button>';
+    if (FG_EDIT.status==='submitted') html += '<button class="ghost-btn" data-fg-unsubmit>Move back to draft</button><button class="note-save-btn" data-fg-submit>Save changes</button>';
+    else html += '<button class="note-save-btn" data-fg-submit>Submit notes</button>';
+    if (FG_EDIT.id && FG_EDIT.status!=='submitted') html += '<button class="closeout-reopen nt-del" data-fg-delete>Delete this draft</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function fgSaveLabel(){
+    if (FG_SAVE_STATE==='saving') return 'Saving…';
+    if (FG_SAVE_STATE==='saved') return 'All changes saved';
+    if (FG_SAVE_STATE.indexOf('error:')===0) return 'Not saved: '+esc(FG_SAVE_STATE.slice(6));
+    return FG_EDIT && FG_EDIT.dirty ? 'Unsaved changes' : (FG_EDIT && FG_EDIT.id ? 'Saved' : 'Not saved yet');
+  }
+
+  async function saveFg(newStatus){
+    if (!FG_EDIT) return false;
+    var d = FG_EDIT.data, det = d.details || {};
+    var code = String(det.code||'').trim().toUpperCase();
+    if (!code){ FG_SAVE_STATE='error:add a session code first'; refreshSaveLabel(); return false; }
+    det.code = code;
+    var status = newStatus || FG_EDIT.status || 'draft';
+    var row = { session_code: code, session_date: det.date || null, facilitator: det.facilitator || null, language: det.language || null,
+      participants: (det.participants===''||det.participants==null) ? null : Number(det.participants), status: status, data: d };
+    FG_SAVE_STATE='saving'; refreshSaveLabel();
+    var res = FG_EDIT.id ? await sb.from('idb_focus_group_notes').update(row).eq('id', FG_EDIT.id).select('id,status').single()
+                         : await sb.from('idb_focus_group_notes').insert(row).select('id,status').single();
+    if (res.error){
+      var m = /duplicate key|unique/i.test(res.error.message) ? 'session code '+code+' is already used' : res.error.message;
+      FG_SAVE_STATE='error:'+m; refreshSaveLabel(); return false;
+    }
+    FG_EDIT.id = res.data.id; FG_EDIT.status = res.data.status; FG_EDIT.dirty = false;
+    FG_SAVE_STATE='saved'; refreshSaveLabel();
+    loadFgNotes().then(function(){ renderTopbar(); }).catch(function(){});
+    return true;
+  }
+  setInterval(function(){ if (currentTab==='fg' && FG_EDIT && FG_EDIT.dirty && FG_SAVE_STATE!=='saving' && (FG_EDIT.data.details||{}).code) saveFg(); }, 15000);
+
+  async function openFg(id){
+    var r = await sb.from('idb_focus_group_notes').select('*').eq('id', id).single();
+    if (r.error){ showToast('Could not open these notes: '+r.error.message); return; }
+    try { await loadResponses(); } catch(e){}
+    FG_EDIT = { id: r.data.id, status: r.data.status, data: r.data.data || {}, dirty: false };
+    FG_SAVE_STATE=''; renderAll(); window.scrollTo(0,0);
+  }
+  function newFg(){
+    FG_EDIT = { id:null, status:'draft', dirty:true, data:{ details:{ code: nextFgCode(), date: todayISO(), language:'en', mode:'virtual' } } };
+    var me = SESSION && SESSION.user ? SESSION.user.email : '';
+    FG_PEOPLE.forEach(function(p){ var nm=p[0].toLowerCase().split(' '), m=me.toLowerCase(); if (m.indexOf(nm[0])===0 || m.indexOf(nm[0].charAt(0)+nm[nm.length-1])===0) FG_EDIT.data.details.facilitator = p[0]; });
+    FG_SAVE_STATE=''; renderAll(); window.scrollTo(0,0);
+  }
+
+  function wireFg(){
+    var main = document.getElementById('main');
+    main.querySelectorAll('[data-fg-new]').forEach(function(b){ b.addEventListener('click', newFg); });
+    main.querySelectorAll('[data-fg-filter]').forEach(function(b){ b.addEventListener('click', function(){ FG_FILTER=b.getAttribute('data-fg-filter'); renderAll(); }); });
+    main.querySelectorAll('[data-fg-open]').forEach(function(tr){ tr.addEventListener('click', function(){ openFg(tr.getAttribute('data-fg-open')); }); });
+    if (!FG_EDIT) return;
+    setupEditorDelegation();
+    main.querySelectorAll('[data-clear]').forEach(function(b){ b.addEventListener('click', function(){ setP(FG_EDIT.data, b.getAttribute('data-clear'), ''); mark(); rerenderEditorKeepScroll(); }); });
+    main.querySelectorAll('[data-fg-back]').forEach(function(b){ b.addEventListener('click', async function(){
+      if (FG_EDIT.dirty && (FG_EDIT.data.details||{}).code){ var ok = await saveFg(); if (!ok) return; }
+      FG_EDIT=null; FG_SAVE_STATE=''; await loadFgNotes().catch(function(){}); renderAll(); window.scrollTo(0,0);
+    }); });
+    main.querySelectorAll('[data-fg-save]').forEach(function(b){ b.addEventListener('click', async function(){ var ok=await saveFg(); ntMsg(ok?'Draft saved.':'', !ok); }); });
+    main.querySelectorAll('[data-fg-submit]').forEach(function(b){ b.addEventListener('click', async function(){
+      var det = FG_EDIT.data.details || {}, miss=[];
+      [['code','session code'],['date','date'],['facilitator','facilitator'],['participants','participants']].forEach(function(x){ if (det[x[0]]===undefined || det[x[0]]==='' || det[x[0]]===null) miss.push(x[1]); });
+      if (miss.length){ ntMsg('Before submitting, add: '+miss.join(', ')+'.', true); return; }
+      var ok = await saveFg('submitted');
+      if (ok){ try { await loadResponses(); } catch(e){} rerenderEditorKeepScroll(); ntMsg('Notes submitted. The session’s scores are now open below.'); renderTopbar(); }
+      else ntMsg('Not submitted. '+fgSaveLabel(), true);
+    }); });
+    main.querySelectorAll('[data-fg-unsubmit]').forEach(function(b){ b.addEventListener('click', async function(){ var ok=await saveFg('draft'); if (ok) rerenderEditorKeepScroll(); }); });
+    main.querySelectorAll('[data-fg-delete]').forEach(function(b){ b.addEventListener('click', async function(){
+      if (b.getAttribute('data-armed')!=='1'){ b.setAttribute('data-armed','1'); b.textContent='Click again to delete this draft for good'; return; }
+      var r = await sb.from('idb_focus_group_notes').delete().eq('id', FG_EDIT.id);
+      if (r.error){ ntMsg('Could not delete: '+r.error.message, true); return; }
+      FG_EDIT=null; await loadFgNotes().catch(function(){}); renderAll();
+    }); });
+  }
+  window.addEventListener('beforeunload', function(e){ if (FG_EDIT && FG_EDIT.dirty){ e.preventDefault(); e.returnValue=''; } });
+
 
   // ---------- Explore the Evidence ----------
   var CHAT_FUNCTION_URL = SUPABASE_URL + '/functions/v1/idb-chat';
@@ -1690,7 +1980,7 @@
   function renderAsk(){
     var nIncl = STATE.responses.filter(function(r){ return r.review_status==='included'; }).length;
     return '<div class="page-head"><div class="kicker">Evidence base</div><h2>Explore the Evidence</h2>' +
-      '<div class="meta">Grounded in '+nIncl+' included survey response'+(nIncl===1?'':'s')+' and the work plan — not general knowledge. Interviews, focus groups, and ESPF documents aren’t connected yet. Pick a question on the left to start.</div></div>' +
+      '<div class="meta">Grounded in '+NOTES.filter(function(n){ return n.status==='submitted'; }).length+' submitted interview notes, '+FG_NOTES.filter(function(n){ return n.status==='submitted'; }).length+' submitted focus group sessions, '+nIncl+' included rating response'+(nIncl===1?'':'s')+', the ESPF documents and the work plan — not general knowledge. Drafts are never used. Pick a question on the left to start.</div></div>' +
       renderSourcesPanel() +
       '<div id="chat-messages" class="chat-box"></div>' +
       '<div class="chat-input-row"><textarea id="chat-input" rows="1" placeholder="Ask about the evidence or the work plan…"></textarea>' +
@@ -1925,6 +2215,7 @@
       await Promise.all([loadState(), loadPeople()]);
       await loadResponses();
       try { await loadNotes(); } catch(e){ console.warn('Interview notes not loaded:', e.message); }
+      try { await loadFgNotes(); } catch(e){ console.warn('Focus group notes not loaded:', e.message); }
       rememberIds();
       renderAll();
       updateSaveIndicator('ok');
