@@ -1230,7 +1230,7 @@
     h += '<table class="coverage-table"><thead><tr><th>Session</th><th class="n">Participants</th><th class="n">S1</th><th class="n">S2</th><th class="n">S3</th><th class="n">S4</th><th class="n">S5</th><th>Language</th><th>Last received</th></tr></thead><tbody>';
     ss.forEach(function(s){
       var n = Object.keys(s.people).length;
-      h += '<tr><td>'+esc(s.code)+(n<MIN_GROUP?'<span class="small-flag">under '+MIN_GROUP+'</span>':'')+'</td><td class="n">'+n+'</td>'+[1,2,3,4,5].map(function(i){ return '<td class="n">'+s.sec[i]+'</td>'; }).join('')+
+      h += '<tr><td>'+esc(s.code)+(n<fgMin(s.code)?'<span class="small-flag">under '+fgMin(s.code)+'</span>':'')+'</td><td class="n">'+n+'</td>'+[1,2,3,4,5].map(function(i){ return '<td class="n">'+s.sec[i]+'</td>'; }).join('')+
         '<td>'+Object.keys(s.langs).map(function(l){ return l==='es'?'Spanish':(l==='en'?'English':l); }).join(', ')+'</td><td>'+esc(relTime(s.last))+'</td></tr>';
     });
     h += '</tbody></table><div style="margin-top:10px"><button class="ghost-btn" data-fg-csv>Download focus group CSV</button></div></div>';
@@ -1731,6 +1731,9 @@
     ['c','x5_2','5.3 The change is mostly about',[['framework','The framework itself'],['support','The support'],['conditions','How operations are set up'],['unsure','Not sure']]],
     ['t','t5_3','5.4 Anything else']
   ];
+  // Pilot exception (agreed Dec 10): FG01 is reported with 4 or more participants; other sessions need MIN_GROUP.
+  var FG_PILOT_MIN = { FG01: 4 };
+  function fgMin(code){ return FG_PILOT_MIN[code] || MIN_GROUP; }
   var FG_NOTES = [];
   var FG_EDIT = null;
   var FG_SAVE_STATE = '';
@@ -1763,7 +1766,8 @@
     var h = '<div class="nt-field nt-wide"><div class="nt-secnote"><b>'+n+'</b> participant'+(n===1?'':'s')+' used the form for '+esc(code||'this session')+'. Sections received: '+[1,2,3,4,5].map(function(s){ return 'S'+s+' '+list.filter(function(p){ return p.secs.indexOf(String(s))>=0; }).length; }).join(' · ')+'.';
     if (!code) return h+'</div></div>';
     if (!unlocked) return h+' The scores open once these notes are submitted, as the guide asks: write up the discussion before looking at the form results.</div></div>';
-    if (n < MIN_GROUP) h += ' <span class="small-flag">under '+MIN_GROUP+': don’t report this session on its own</span>';
+    if (n < fgMin(code)) h += ' <span class="small-flag">under '+fgMin(code)+': don’t report this session on its own</span>';
+    else if (fgMin(code) < MIN_GROUP) h += ' <span class="small-flag">pilot: minimum lowered to '+fgMin(code)+'</span>';
     h += '</div></div>';
     if (!n) return h;
     var byGroup = {}; list.forEach(function(p){ var g=labelOf(FG_ROLE_GROUPS,p.role)||'Not stated'; byGroup[g]=(byGroup[g]||0)+1; });
