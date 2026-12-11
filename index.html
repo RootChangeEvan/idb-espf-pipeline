@@ -545,7 +545,8 @@
   // The anonymous survey is deployed as its own GitHub Pages repo (idb-espf-survey).
   var SURVEY_URL = new URL('idb-espf-rating-form.html', window.location.href).href;
   var FG_URL = new URL('focus-group.html', window.location.href).href;
-  var FG_VERSION = 'focus-group-v1';
+  var FG_VERSION = 'focus-group-v2';   // current form (Dec 11): three sections
+  function isFgRow(x){ return /^focus-group-v\d+$/.test(x.survey_version||''); }   // v1 = pilot FG01 (five sections), v2 = current
   var fgCode = 'FG01';
   // Focus group form (focus-group.html) item keys, in form order. Shared items use the interview form's keys.
   var FG_KEYS = ['r1_2','r1_3','r1_6','n1','t1_7',
@@ -658,8 +659,8 @@
     var r = await sb.from('idb_survey_responses').select('*').order('submitted_at', {ascending:false});
     if (r.error) throw new Error(r.error.message);
     var all = r.data || [];
-    STATE.responses = all.filter(function(x){ return x.survey_version !== FG_VERSION; });
-    STATE.fgRows = all.filter(function(x){ return x.survey_version === FG_VERSION; });
+    STATE.responses = all.filter(function(x){ return !isFgRow(x); });
+    STATE.fgRows = all.filter(isFgRow);
   }
   async function loadDataSources(){
     try{ var r = await sb.from('idb_data_sources').select('*').order('sort_order'); if (!r.error) DATA_SOURCES = r.data; } catch(e){}
@@ -1215,7 +1216,8 @@
     var by = {};
     (STATE.fgRows||[]).forEach(function(r){
       var c = r.session_code || '—';
-      var s = by[c] = by[c] || { code:c, people:{}, sec:{1:0,2:0,3:0,4:0,5:0}, langs:{}, last:'' };
+      var s = by[c] = by[c] || { code:c, people:{}, sec:{1:0,2:0,3:0,4:0,5:0}, langs:{}, last:'', versions:{} };
+      s.versions[r.survey_version] = true;
       s.people[r.respondent_id||r.id] = true;
       if (s.sec[r.form_section] != null) s.sec[r.form_section]++;
       s.langs[r.language||'?'] = true;
@@ -1227,10 +1229,12 @@
     var ss = fgSessions();
     var h = '<div class="admin-section"><h3>Focus group sessions</h3><div class="meta">Counts only. As the discussion guide says, results stay closed until the session’s notes are written up, and nothing is reported for fewer than '+MIN_GROUP+' participants. Download the CSV for analysis: one row per participant, with all the sections they saved.</div>';
     if (!ss.length) return h + '<div class="alerts-empty">No focus group responses yet.</div></div>';
-    h += '<table class="coverage-table"><thead><tr><th>Session</th><th class="n">Participants</th><th class="n">S1</th><th class="n">S2</th><th class="n">S3</th><th class="n">S4</th><th class="n">S5</th><th>Language</th><th>Last received</th></tr></thead><tbody>';
+    var maxSec = 3; ss.forEach(function(s){ if (s.sec[4] || s.sec[5]) maxSec = 5; });
+    var secs = [1,2,3,4,5].slice(0, maxSec);
+    h += '<table class="coverage-table"><thead><tr><th>Session</th><th class="n">Participants</th>'+secs.map(function(i){ return '<th class="n">S'+i+'</th>'; }).join('')+'<th>Form</th><th>Language</th><th>Last received</th></tr></thead><tbody>';
     ss.forEach(function(s){
       var n = Object.keys(s.people).length;
-      h += '<tr><td>'+esc(s.code)+(n<fgMin(s.code)?'<span class="small-flag">under '+fgMin(s.code)+'</span>':'')+'</td><td class="n">'+n+'</td>'+[1,2,3,4,5].map(function(i){ return '<td class="n">'+s.sec[i]+'</td>'; }).join('')+
+      h += '<tr><td>'+esc(s.code)+(n<fgMin(s.code)?'<span class="small-flag">under '+fgMin(s.code)+'</span>':'')+'</td><td class="n">'+n+'</td>'+secs.map(function(i){ return '<td class="n">'+(i>3 && !s.versions['focus-group-v1'] ? '—' : s.sec[i])+'</td>'; }).join('')+'<td>'+(s.versions['focus-group-v1']?'Pilot (5 sections)':'Current (3 sections)')+'</td>'+
         '<td>'+Object.keys(s.langs).map(function(l){ return l==='es'?'Spanish':(l==='en'?'English':l); }).join(', ')+'</td><td>'+esc(relTime(s.last))+'</td></tr>';
     });
     h += '</tbody></table><div style="margin-top:10px"><button class="ghost-btn" data-fg-csv>Download focus group CSV</button></div></div>';
@@ -1240,11 +1244,11 @@
     var people = {};
     (STATE.fgRows||[]).slice().sort(function(a,b){ return a.submitted_at < b.submitted_at ? -1 : 1; }).forEach(function(r){
       var k = (r.session_code||'')+'|'+(r.respondent_id||r.id);
-      var p = people[k] = people[k] || { session_code:r.session_code, participant:String(r.respondent_id||r.id).slice(0,8), date:String(r.submitted_at).slice(0,10), language:r.language, stakeholder_group:r.stakeholder_group, role_level:r.role_level, sections:[], a:{} };
+      var p = people[k] = people[k] || { form_version:r.survey_version, session_code:r.session_code, participant:String(r.respondent_id||r.id).slice(0,8), date:String(r.submitted_at).slice(0,10), language:r.language, stakeholder_group:r.stakeholder_group, role_level:r.role_level, sections:[], a:{} };
       if (p.sections.indexOf(r.form_section)<0) p.sections.push(r.form_section);
       Object.keys(r.answers||{}).forEach(function(x){ p.a[x] = r.answers[x]; });
     });
-    var cols = ['session_code','participant','date','language','stakeholder_group','role_level','sections'].concat(FG_KEYS);
+    var cols = ['session_code','form_version','participant','date','language','stakeholder_group','role_level','sections'].concat(FG_KEYS);
     var q=function(v){ v = v==null ? '' : String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
     var lines = [cols.join(',')].concat(Object.keys(people).map(function(k){
       var p = people[k];
@@ -1724,12 +1728,14 @@
     ['r','r2_3','2.1 Can get ESG input when needed'],['r','r2_4','2.2 Roles clear at each phase'],['r','r2_7','2.3 ESG support is effective overall'],
     ['n','n2','2.4 Net score: seek ESG advice beyond required steps'],['t','t2_8','2.5 One change to E&S support'],
     ['c','o3_1','3.1 Phase where E&S steps slow operations most',[['identification','Identification'],['preparation','Preparation'],['approval','Approval'],['implementation','Implementation and supervision'],['closure','Closure'],['none','None stands out'],['dk','Don’t know']]],
-    ['n','n3','3.2 Net score: recommend my team’s day-to-day practice'],['t','t3_2','3.3 Where E&S work gets stuck, and why'],
-    ['r','r4_1','4.1 E&S is part of normal project work'],['m','x4_2','4.2 Concepts that still trip people up',FG_CONCEPTS.concat([['none','None of these']])],
-    ['n','n4','4.3 Net score: recommend ESPF training and guidance'],['t','t4_3','4.4 What would make E&S routine'],
-    ['t','t5_1','5.1 One thing to keep'],['t','t5_2','5.2 One thing to change first'],
-    ['c','x5_2','5.3 The change is mostly about',[['framework','The framework itself'],['support','The support'],['conditions','How operations are set up'],['unsure','Not sure']]],
-    ['t','t5_3','5.4 Anything else']
+    ['r','r4_1','3.2 E&S is part of normal project work'],
+    ['t','t5_1','3.3 One thing to keep'],['t','t5_2','3.4 One thing to change first'],
+    ['c','x5_2','3.5 The change is mostly about',[['framework','The framework itself'],['support','The support'],['conditions','How operations are set up'],['unsure','Not sure']]],
+    ['t','t5_3','3.6 Anything else'],
+    // Asked in the pilot (FG01, form v1) only; kept so its answers still show.
+    ['n','n3','Pilot only: net score, recommend my team’s day-to-day practice'],['t','t3_2','Pilot only: where E&S work gets stuck, and why'],
+    ['m','x4_2','Pilot only: concepts that still trip people up',FG_CONCEPTS.concat([['none','None of these']])],
+    ['n','n4','Pilot only: net score, recommend ESPF training and guidance'],['t','t4_3','Pilot only: what would make E&S routine']
   ];
   // Pilot exception (agreed Dec 10): FG01 is reported with 4 or more participants; other sessions need MIN_GROUP.
   var FG_PILOT_MIN = { FG01: 4 };
@@ -1763,7 +1769,7 @@
     rows.forEach(function(r){ var k=r.respondent_id||r.id; var p=people[k]=people[k]||{a:{},role:r.stakeholder_group,based:r.role_level,secs:[]}; Object.keys(r.answers||{}).forEach(function(x){ p.a[x]=r.answers[x]; }); if (p.secs.indexOf(r.form_section)<0) p.secs.push(r.form_section); });
     var list = Object.keys(people).map(function(k){ return people[k]; });
     var n = list.length;
-    var h = '<div class="nt-field nt-wide"><div class="nt-secnote"><b>'+n+'</b> participant'+(n===1?'':'s')+' used the form for '+esc(code||'this session')+'. Sections received: '+[1,2,3,4,5].map(function(s){ return 'S'+s+' '+list.filter(function(p){ return p.secs.indexOf(String(s))>=0; }).length; }).join(' · ')+'.';
+    var h = '<div class="nt-field nt-wide"><div class="nt-secnote"><b>'+n+'</b> participant'+(n===1?'':'s')+' used the form for '+esc(code||'this session')+'. Sections received: '+[1,2,3,4,5].filter(function(s){ return s<=3 || list.some(function(p){ return p.secs.indexOf(String(s))>=0; }); }).map(function(s){ return 'S'+s+' '+list.filter(function(p){ return p.secs.indexOf(String(s))>=0; }).length; }).join(' · ')+'.';
     if (!code) return h+'</div></div>';
     if (!unlocked) return h+' The scores open once these notes are submitted, as the guide asks: write up the discussion before looking at the form results.</div></div>';
     if (n < fgMin(code)) h += ' <span class="small-flag">under '+fgMin(code)+': don’t report this session on its own</span>';
@@ -1777,6 +1783,7 @@
     FG_ITEMS.forEach(function(it){
       var k=it[1];
       var vals = list.map(function(p){ return p.a[k]; }).filter(function(v){ return v!==undefined && v!==null && v!==''; });
+      if (!vals.length && /^Pilot only/.test(it[2])) return;
       if (it[0]==='r' || it[0]==='n'){
         var nums = vals.filter(function(v){ return typeof v==='number'; }).sort(function(a,b){ return a-b; });
         var m = nums.length ? (nums.length%2 ? nums[(nums.length-1)/2] : (nums[nums.length/2-1]+nums[nums.length/2])/2) : null;
