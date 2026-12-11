@@ -1177,7 +1177,7 @@
     html += '<div class="desc">Completed by each interviewee in the last four minutes of the interview: six 1–5 statements and four 0–10 recommendation questions (Annex C), in English and Spanish. Add <b>?lang=es</b> to the link to open it in Spanish. No names or emails are stored, and only the date of submission is kept, never the time.</div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(SURVEY_URL)+'" id="surveyLink"><button class="ghost-btn" data-copy-link>Copy link</button><a class="ghost-btn" href="'+esc(SURVEY_URL)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Focus group form</span><span class="live-tag on">Receiving</span></div>';
-    html += '<div class="desc">The Annex B scoring form. Post the link in the Zoom chat at the start of the session. Participants answer “About you” once, then save one short section after each discussion (five in all, a minute or two each). Each section is saved as it goes, so early leavers still count. The link carries the session code, so use a new code for each session. Add <b>&amp;lang=es</b> for a Spanish session; participants can also switch language on the page. No names or emails are stored.</div>';
+    html += '<div class="desc">The Annex B scoring form. Post the link in the Zoom chat at the start of the session. Participants answer “About you” once, then save one short section after each of the two parts of the discussion, and a last one before they leave (three in all, a minute or two each). Each section is saved as it goes, so early leavers still count. The link carries the session code, so use a new code for each session. Add <b>&amp;lang=es</b> for a Spanish session; participants can also switch language on the page. No names or emails are stored. <a href="https://docs.google.com/document/d/1rvP-zieLBImbcFjgkeRCxR2N_nKiNkz32e1oW7eKdoE/edit" target="_blank" rel="noopener">Facilitator’s guide (rev Dec 11)</a></div>';
     html += '<div class="form-link-row"><label style="font-size:12px;color:var(--ink-soft)">Session code <input id="fgCodeIn" value="'+esc(fgCode)+'" style="flex:0 0 90px;min-width:0;width:90px" maxlength="16"></label></div>';
     html += '<div class="form-link-row"><input readonly value="'+esc(FG_URL+'?s='+fgCode)+'" id="fgLink"><button class="ghost-btn" data-copy-fg>Copy link</button><a class="ghost-btn" id="fgOpen" href="'+esc(FG_URL+'?s='+fgCode)+'" target="_blank" rel="noopener">Open form</a></div></div>';
     html += '<div class="form-card"><div class="form-card-head"><span class="form-card-title">Interview notes</span><span class="live-tag on">Receiving</span></div><div class="desc">Kept in the Interview notes tab. Submitted notes feed Explore the Evidence.</div></div>';
@@ -1714,11 +1714,10 @@
   var FG_PEOPLE = NOTE_INTERVIEWERS;
   var FG_ROLE_GROUPS = [['senior_mgmt','Senior leadership'],['esg_specialist','ESG specialist'],['risk_management','RMG/ESR'],['division_unit_chief','Division chief or manager'],['team_leader_specialist','Team leader or sector specialist'],['oversight','Oversight and accountability'],['other_support','Other support unit']];
   var FG_SOURCES = NOTE_SOURCES.slice(0,3).concat([['mixed','Mixed'],['not_clear','Not clear']]);
-  var FG_DISCUSSIONS = [
-    ['d1','Discussion 1: Working with the requirements','Covers F1–F6, O1–O3, X1.',['F1','F2','F3','F4','F5','F6','O1','O2','O3','X1','X2']],
-    ['d2','Discussion 2: Getting and giving support','Covers S1–S7, X1, X3.',['S1','S2','S3','S4','S5','S6','S7','X1','X2','X3']],
-    ['d3','Discussion 3: Where things stall or flow','Covers O4, S3, O3, X1.',['O4','O3','S3','X1','X2']],
-    ['d4','Discussion 4: Making it routine','Covers I1–I3.',['I1','I2','I3','X1','X2']]
+  // Two-part flow (guide rev Dec 11). Records started before Dec 11 used four discussions; none were saved.
+  var FG_PARTS = [
+    ['p1','Part 1: The requirements in practice','Five-word headlines, the stories behind them, right-sized or a stretch, lightning round. Covers F1–F6, O1–O3, I1, X1, X3, X4.',['F1','F2','F3','F4','F5','F6','O1','O2','O3','I1','X1','X2','X3','X4']],
+    ['p2','Part 2: Getting and giving support','Support stories, the puzzle the group explored, problem or just how things are. Covers S1–S7, O4, I3, X1, X2.',['S1','S2','S3','S4','S5','S6','S7','O4','I3','X1','X2']]
   ];
   var FG_CONCEPTS = [['risk_rating','Risk rating'],['mitigation','Mitigation hierarchy'],['engagement','Stakeholder engagement'],['grievance','Grievance mechanisms']];
   // Focus group form items (focus-group.html), in form order. Type: r = 1–5, n = 0–10 net score, c = one choice, m = check list, t = open text.
@@ -1812,7 +1811,7 @@
     var nSub = FG_NOTES.filter(function(n){ return n.status==='submitted'; }).length;
     var nForms = {}; (STATE.fgRows||[]).forEach(function(r){ if (r.session_code) nForms[r.session_code]=true; });
     var html = '<div class="page-head"><div class="kicker">Root Change team only</div><h2>Focus groups</h2>';
-    html += '<div class="meta">One record per session, following the Focus Group Discussion Guide (Annex B) and the p2-3 record. Each record holds the notes, the de-identified transcript and the session’s scores from the focus group form, matched by session code. No names of people, operations or units. Notes are due within 24 hours.</div></div>';
+    html += '<div class="meta">One record per session, following the two-part flow of the <a href="https://docs.google.com/document/d/1rvP-zieLBImbcFjgkeRCxR2N_nKiNkz32e1oW7eKdoE/edit" target="_blank" rel="noopener">Focus Group Discussion Guide (rev Dec 11)</a> and the p2-3 record. Each record holds the notes, the de-identified transcript and the session’s scores from the focus group form, matched by session code. No names of people, operations or units. Notes are due within 24 hours.</div></div>';
     html += '<div class="stat-strip">'+statBlock('Sessions logged', FG_NOTES.length, 'notes started')+statBlock('Submitted', nSub, 'notes complete')+statBlock('Form sessions', Object.keys(nForms).length, 'with form responses')+statBlock('Overdue', fgOverdueCount(), 'past the 24-hour mark')+'</div>';
     html += '<div class="nt-toolbar"><button class="note-save-btn" data-fg-new>+ New focus group notes</button>';
     html += [['all','All'],['draft','Drafts'],['submitted','Submitted']].map(function(f){ return '<button class="filter-btn'+(FG_FILTER===f[0]?' on':'')+'" data-fg-filter="'+f[0]+'">'+f[1]+'</button>'; }).join('')+'</div>';
@@ -1854,38 +1853,45 @@
       fText('based.hq','Based at headquarters',{type:'number',min:0}) + fText('based.country_office','Based in a country office',{type:'number',min:0}) + fText('based.other','Based elsewhere',{type:'number',min:0}) +
       fArea('composition.notes','Anything about the mix that matters for reading the session (for example, specialists over a third of the room, someone senior present)','',2));
 
-    FG_DISCUSSIONS.forEach(function(dd, i){
-      var p = dd[0], inner =
-        fArea(p+'.examples','Examples offered (one line each, no operation names)','',2) +
-        fArea(p+'.chosen','The example the group worked with: what happened?','',3) +
-        fChecks(p+'.phase','Phase',NOTE_PHASES) +
-        fArea(p+'.reflect','Reflect: reactions (what stood out, frustrated, went well)','',3) +
-        fArea(p+'.interpret','Interpret: why it went that way; is it typical?','',3) +
-        fRadio(p+'.source','Participants put the difficulty mainly down to',FG_SOURCES) +
-        fArea(p+'.agree','Where the room agreed and disagreed, by role group [X2]','',2) +
-        fArea(p+'.change','Change ideas raised [X4]','',2);
-      if (p==='d2') inner += fArea('d2.listen_for','Listen for: is guidance useful and timely; how people hear about procedure changes; training [S1, S4, S5]','These are no longer on the form, so this is the evidence for them.',2);
-      if (p==='d4') inner += fChecks('d4.concepts','Concepts described as unclear [I2]',FG_CONCEPTS);
-      inner += fChecks(p+'.codes','Matrix codes reached',dd[3].map(function(c){ return [c,c]; })) + fText(p+'.minutes','Minutes used',{type:'number',min:0});
-      html += ntSection(String(i+1), dd[1], inner, esc(dd[2]));
-    });
-
-    html += ntSection('5', 'Closing round: keep one, change one',
-      fArea('closing.keep','Keep: one line per person, tagged by role group [X3]','',4) +
-      fArea('closing.change','Change first: one line per person, tagged by role group [X4]','',4) +
-      fChecks('closing.about','The changes were mostly about',[['framework','Framework itself'],['support','Support'],['operations','How operations are set up']]) +
-      fArea('closing.priorities','Which changes would make the biggest difference, and what would get in the way','',3));
+    var P1 = FG_PARTS[0], P2 = FG_PARTS[1];
+    html += ntSection('1', P1[1],
+      fArea('p1.headlines','Five-word headlines: one per line, tagged by role group, never by name','For example: “ESG specialist: overwhelming amount of requirements”.',5) +
+      fArea('p1.stories','The stories behind the headlines: what happened, at what phase, who was involved','',5) +
+      fChecks('p1.phase','Phases that came up',NOTE_PHASES) +
+      fArea('p1.rightsized','Right-sized or a stretch: where the requirements fit the risk, and where they felt like too much [F2, O1]','',4) +
+      fRadio('p1.source','Participants put the difficulty mainly down to',FG_SOURCES) +
+      fArea('p1.improved','Lightning round: examples where the requirements improved an operation [F4, X3]','',3) +
+      fArea('p1.change','Lightning round: the one thing they would change [F6, X4]','',3) +
+      fArea('p1.other','Other points: the borrower pep talk, “second nature or still a checklist”, co-financing with other banks [O3, I1, I3, F3]','',3) +
+      fArea('p1.agree','Where the room agreed and disagreed, by role group [X2]','',2) +
+      fChecks('p1.codes','Matrix codes reached',P1[3].map(function(c){ return [c,c]; })) + fText('p1.minutes','Minutes used',{type:'number',min:0}),
+      esc(P1[2]));
+    html += ntSection('2', P2[1],
+      fArea('p2.stories','Support stories: who gave or got help, on what, and what happened [S1, S2, S6]','',4) +
+      fText('p2.puzzle','The puzzle the group explored (one sentence)',{cls:'nt-wide'}) +
+      fArea('p2.explanations','What participants thought was behind it, by role group [S2, S3, X1]','',4) +
+      fArea('p2.problem','Problem or just how things are? Where participants said it comes from [X1, S7]','',3) +
+      fRadio('p2.source','Participants put it mainly down to',FG_SOURCES) +
+      fArea('p2.signals','Signals about how much time E&S work should take [I3, O4]','',2) +
+      fArea('p2.listen_for','Listen for: is guidance useful and timely; how people hear about procedure changes; training; where work gets stuck [S1, S4, S5, O4]','The form no longer asks about these, so this is the evidence for them.',3) +
+      fArea('p2.agree','Where the room agreed and disagreed, by role group [X2]','',2) +
+      fChecks('p2.codes','Matrix codes reached',P2[3].map(function(c){ return [c,c]; })) + fText('p2.minutes','Minutes used',{type:'number',min:0}),
+      esc(P2[2]));
+    html += ntSection('3', 'Closing',
+      fArea('closing.next_group','What participants said we should ask the next group','',3) +
+      fArea('closing.important','What was most important to them in the conversation','',3) +
+      fArea('closing.feedback','Feedback on the session itself (timing, format, form)','',2));
 
     var q=''; for (var j=0;j<6;j++){ q += fArea('quotes.'+j+'.text','Quote '+(j+1)+' (word for word, original language, nothing identifying)','',2) + fSelect('quotes.'+j+'.role','Role group',FG_ROLE_GROUPS) + fText('quotes.'+j+'.about','About (topic or code)'); }
-    html += ntSection('6', 'Best quotes', q);
+    html += ntSection('4', 'Best quotes', q);
 
-    html += ntSection('7', 'Transcript',
+    html += ntSection('5', 'Transcript',
       fText('transcript.link','Link to the transcript file (Drive)',{cls:'nt-wide'}) +
       fArea('transcript.text','De-identified transcript','Remove names of people, operations and units before pasting. Kept with the notes for the team; Explore the Evidence uses the notes, not the raw transcript.',12));
 
-    html += ntSection('8', 'Scores from the focus group form', fgScoresHtml(code, FG_EDIT.status==='submitted'));
+    html += ntSection('6', 'Scores from the focus group form', fgScoresHtml(code, FG_EDIT.status==='submitted'));
 
-    html += ntSection('9', 'Quick review (after the session)',
+    html += ntSection('7', 'Quick review (after the session)',
       fArea('review.takeaways','Top three takeaways','',3) +
       fArea('review.new','What was new compared with the interviews?','',2) +
       fArea('review.confirmed','What confirmed the interviews?','',2) +
